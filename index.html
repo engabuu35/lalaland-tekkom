@@ -282,7 +282,7 @@
        segments:[{start:3117, end:3129}, {start:3175, end:3189}]
      diputar berurutan tanpa jeda, menggantikan start/end tunggal.
    - "censor" (opsional, YouTube): rentang detik yang ditutup layar sensor,
-       censor:[{start:123, end:126}]
+       censor:[{start:123, end:126}]   (tambahkan lead:0 agar tidak muncul lebih awal)
    - "tag" (opsional): label tambahan di caption, mis. "Pintu EXIT".
    - "exit:true": klip pintu EXIT, tab & keterangannya berwarna --rose.
    - "source": asal klip, tampil kecil di caption
@@ -312,7 +312,7 @@ const CLIPS = {
   ],
   kedekatan: [
     {type:"youtube", id:"0pdqf4P9MB8", start:100, end:128,
-     censor:[{start:108, end:108.8}, {start:119.6, end:120.2}, {start:124.9, end:125.2}],   /* adegan ciuman 1:48, 1:59, 2:04 ditutup (detik video) */
+     censor:[{start:108, end:108.8}, {start:119.6, end:120.2, lead:0}, {start:124.9, end:125.2}],   /* adegan ciuman 1:48, 1:59, 2:04 ditutup (detik video) */
      caption:"Trailer resmi “Dreamers” 1:40–2:08 — pagi bersama di rumah, berciuman, berdansa di planetarium",
      tag:"Interpersonal commitment", source:"Trailer resmi Lionsgate"}
   ],
@@ -508,9 +508,9 @@ function ytStartTimer(s){
     s.p.seekTo(nx.start,true);
   },200);
 }
-function ytCensor(s,t){                           /* tampilkan layar sensor 0,4 dtk lebih awal (interval 200 ms) */
+function ytCensor(s,t){                           /* sensor muncul "lead" dtk lebih awal (bawaan 0,4; interval 200 ms) */
   const el=s.box.querySelector(".censor"); if(!el) return;
-  el.hidden=!(s.c.censor||[]).some(r=>t>=r.start-0.4&&t<r.end);
+  el.hidden=!(s.c.censor||[]).some(r=>t>=r.start-(r.lead??0.4)&&t<r.end);
 }
 function ytStopTimer(s){if(s.timer){clearInterval(s.timer);s.timer=null}}
 function ytCue(s){const g=segs(s.c); s.p.cueVideoById({videoId:s.c.id,startSeconds:g[0].start,endSeconds:g[g.length-1].end})}
