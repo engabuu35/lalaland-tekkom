@@ -60,8 +60,22 @@
   .clip figcaption b{color:var(--gold)}
   .clip .cover{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;background:transparent;border:0;cursor:pointer;padding:0}
   .clip .cover span{width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(15,11,42,.82);border:1px solid var(--gold);color:var(--gold);font-size:26px;line-height:1;transition:opacity .2s}
-  .clip.playing .cover span{opacity:0}
-  .clip.playing .cover:hover span,.clip.playing .cover:focus-visible span{opacity:1}
+  .vid.playing .cover span{opacity:0}
+  .vid.playing .cover:hover span,.vid.playing .cover:focus-visible span{opacity:1}
+  /* carousel klip (tahap dengan >1 klip) */
+  .carousel{margin:26px 0}
+  .carousel .clip{margin:0}
+  .cz-tabs{display:flex;gap:10px;justify-content:center;margin:0 0 12px}
+  .cz-tabs button{width:26px;height:26px;padding:0;border-radius:50%;border:2px solid var(--muted);background:transparent;color:var(--muted);font:600 12px/1 "Poppins",system-ui,sans-serif;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+  .cz-tabs button[aria-selected="true"]{background:var(--acc);border-color:transparent;color:var(--night)}
+  .cz-tabs button:focus-visible,.cz-nav:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .cz-view{position:relative;overflow:hidden;touch-action:pan-y}
+  .cz-track{display:flex;transition:transform .4s ease}
+  .cz-track>.slide{flex:0 0 100%;min-width:0}
+  .cz-nav{position:absolute;top:calc(50% - 2px);transform:translateY(-50%);z-index:3;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid var(--line);background:rgba(15,11,42,.75);color:var(--ink);font-size:20px;line-height:1;cursor:pointer}
+  .cz-nav.prev{left:10px}.cz-nav.next{right:10px}
+  .cz-nav:disabled{opacity:.25;cursor:default}
+  @media(prefers-reduced-motion:reduce){.cz-track{transition:none}}
   .clip .bar{height:4px;background:rgba(255,255,255,.1)}
   .clip .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s linear}
   .clip figcaption .tag{display:inline-block;margin:4px 0 0;padding:1px 9px;border:1px solid var(--gold);border-radius:999px;color:var(--gold);font-size:11.5px}
@@ -240,8 +254,12 @@
    ========================================================= */
 const CLIPS = {
   kontak: [
+    {type:"youtube", id:"DuzuJXdn37U", start:346, end:356, show:"Perceptual contact",
+     caption:"Adegan klakson di jalan tol — pertemuan pertama Mia & Sebastian"},
     {type:"youtube", id:"0pdqf4P9MB8", start:16, end:47, show:"Perceptual contact",
-     caption:"Trailer resmi “Dreamers” 0:16–0:47 — Mia mendengar piano Sebastian di restoran, tatapan mereka bertemu"}
+     caption:"Trailer resmi “Dreamers” 0:16–0:47 — Mia mendengar piano Sebastian di restoran, tatapan mereka bertemu"},
+    {type:"youtube", id:"DuzuJXdn37U", start:1766, end:1786, show:"Interactional contact",
+     caption:"[ISI DESKRIPSI ADEGAN]"}
   ],
   pelibatan: [
     {type:"youtube", id:"0pdqf4P9MB8", start:50, end:75, show:"Testing → Intensifying",
@@ -261,32 +279,90 @@ const CLIPS = {
 function tag(c){return c.show?`<br><span class="tag">Terlihat: ${esc(c.show)}</span>`:""}
 
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function fmt(sec){sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0")}
+function capHTML(c){
+  const dur=c.type==="youtube"?` (${fmt(c.end-c.start)})`:"";
+  return `<b>▶</b> ${esc(c.caption||(c.type==="tiktok"?"Klip TikTok":""))}${dur}${tag(c)}`;
+}
+
+/* warna aksen tab per tahap (ikut urutan timeline) */
+const ACCENT={s1:"var(--gold)",s2:"var(--gold)",s3:"var(--gold)",s4:"var(--rose)",
+  s5:"linear-gradient(135deg,var(--gold),var(--rose))",s6:"var(--muted)"};
+
 let needTikTok=false;
 const YT_CLIPS=[];   /* klip YouTube yang dirender, urut sesuai indeks data-yt */
-function fmt(sec){sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0")}
+const ytState=[];   /* per klip: {i, box, btn, bar, p, ready, done, hold} */
+let ytApiReady=false;
+
+/* satu unit video: YouTube (frame + tombol + progress bar) atau TikTok.
+   Iframe YouTube BELUM dibuat di sini; dibuat oleh ytMount() (lazy). */
+function unitHTML(c){
+  if(c.type==="youtube"){
+    const i=YT_CLIPS.push(c)-1;
+    return `<div class="vid" data-yt="${i}"><div class="frame"><div class="yt-slot"></div><button class="cover" type="button" aria-label="Putar klip"><span>▶</span></button></div><div class="bar"><i></i></div></div>`;
+  }
+  if(c.type==="tiktok"){
+    needTikTok=true;
+    const m=c.url.match(/video\/(\d+)/); const vid=m?m[1]:"";
+    return `<div class="tt"><blockquote class="tiktok-embed" cite="${esc(c.url)}" data-video-id="${vid}" style="max-width:605px;min-width:325px;margin:0"><section><a href="${esc(c.url)}">Lihat di TikTok</a></section></blockquote></div>`;
+  }
+  return "";
+}
+
 document.querySelectorAll("[data-clip]").forEach(slot=>{
   const list=CLIPS[slot.dataset.clip]||[];
   if(!list.length){
     slot.innerHTML=`<div class="placeholder sans">Klip belum diisi.<br>Tambahkan URL TikTok di bagian <code>CLIPS.${slot.dataset.clip}</code> pada kode.</div>`;
     return;
   }
-  slot.innerHTML=list.map(c=>{
-    if(c.type==="youtube"){
-      /* playerVars ditulis di URL iframe, lalu iframe ini "diambil alih" YT.Player.
-         Iframe dibuat sendiri agar atribut referrerpolicy pasti terpasang (cegah Error 153). */
-      const i=YT_CLIPS.push(c)-1;
-      const pv={enablejsapi:1,start:c.start,end:c.end,controls:0,disablekb:1,rel:0,modestbranding:1,playsinline:1,fs:0,iv_load_policy:3};
-      if(location.origin&&location.origin!=="null") pv.origin=location.origin;
-      const src=`https://www.youtube.com/embed/${c.id}?`+new URLSearchParams(pv);
-      return `<figure class="clip" data-yt="${i}"><div class="frame"><iframe id="yt-${i}" src="${src}" title="${esc(c.caption)}" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe><button class="cover" type="button" aria-label="Putar klip"><span>▶</span></button></div><div class="bar"><i></i></div><figcaption><b>▶</b> ${esc(c.caption)} (${fmt(c.end-c.start)})${tag(c)}</figcaption></figure>`;
+  /* 1 klip: tampil biasa, tanpa tab */
+  if(list.length===1){
+    slot.innerHTML=`<figure class="clip">${unitHTML(list[0])}<figcaption>${capHTML(list[0])}</figcaption></figure>`;
+    const v=slot.querySelector(".vid"); if(v) ytMount(+v.dataset.yt);
+    return;
+  }
+  /* >1 klip: carousel menyamping */
+  const sec=slot.closest("section"), acc=ACCENT[sec&&sec.id]||"var(--gold)";
+  slot.innerHTML=`<div class="carousel" style="--acc:${acc}">
+    <div class="cz-tabs sans" role="tablist" aria-label="Pilih klip">${list.map((c,n)=>`<button type="button" role="tab" aria-selected="${n===0}" aria-label="Klip ${n+1}">${n+1}</button>`).join("")}</div>
+    <figure class="clip">
+      <div class="cz-view">
+        <div class="cz-track">${list.map(c=>`<div class="slide">${unitHTML(c)}</div>`).join("")}</div>
+        <button class="cz-nav prev" type="button" aria-label="Klip sebelumnya">‹</button>
+        <button class="cz-nav next" type="button" aria-label="Klip berikutnya">›</button>
+      </div>
+      <figcaption aria-live="polite"></figcaption>
+    </figure></div>`;
+  const car=slot.querySelector(".carousel"), tabs=[...car.querySelectorAll(".cz-tabs button")],
+        track=car.querySelector(".cz-track"), slides=[...track.children], cap=car.querySelector("figcaption"),
+        prev=car.querySelector(".prev"), next=car.querySelector(".next"), view=car.querySelector(".cz-view");
+  let cur=-1;
+  function go(n){
+    if(n<0||n>=list.length||n===cur) return;
+    if(cur>=0){                                   /* jeda klip lama, kembalikan ke start */
+      const ov=slides[cur].querySelector(".vid"); if(ov) ytPark(+ov.dataset.yt);
     }
-    if(c.type==="tiktok"){
-      needTikTok=true;
-      const m=c.url.match(/video\/(\d+)/); const vid=m?m[1]:"";
-      return `<figure class="clip"><div class="tt"><blockquote class="tiktok-embed" cite="${esc(c.url)}" data-video-id="${vid}" style="max-width:605px;min-width:325px;margin:0"><section><a href="${esc(c.url)}">Lihat di TikTok</a></section></blockquote></div><figcaption><b>▶</b> ${esc(c.caption||"Klip TikTok")}${tag(c)}</figcaption></figure>`;
-    }
-    return "";
-  }).join("");
+    cur=n;
+    track.style.transform=`translateX(${-100*n}%)`;
+    tabs.forEach((t,k)=>t.setAttribute("aria-selected",k===n));
+    slides.forEach((s,k)=>s.toggleAttribute("inert",k!==n));
+    cap.innerHTML=capHTML(list[n]);
+    prev.disabled=n===0; next.disabled=n===list.length-1;
+    const nv=slides[n].querySelector(".vid"); if(nv) ytMount(+nv.dataset.yt);   /* lazy, tanpa autoplay */
+  }
+  tabs.forEach((t,k)=>t.addEventListener("click",()=>go(k)));
+  prev.addEventListener("click",()=>go(cur-1));
+  next.addEventListener("click",()=>go(cur+1));
+  /* swipe di HP */
+  let x0=null, swiped=false;
+  view.addEventListener("touchstart",e=>{x0=e.changedTouches[0].clientX;swiped=false},{passive:true});
+  view.addEventListener("touchend",e=>{
+    if(x0===null) return;
+    const dx=e.changedTouches[0].clientX-x0; x0=null;
+    if(Math.abs(dx)>=50){swiped=true; go(cur+(dx<0?1:-1))}
+  },{passive:true});
+  view.addEventListener("click",e=>{if(swiped){swiped=false;e.stopPropagation();e.preventDefault()}},true);
+  go(0);
 });
 if(needTikTok){
   const s=document.createElement("script");s.async=true;s.src="https://www.tiktok.com/embed.js";document.body.appendChild(s);
@@ -297,46 +373,72 @@ if(needTikTok){
    KLIP YOUTUBE TERPOTONG (YouTube IFrame Player API)
    Penonton hanya bisa memutar rentang start–end:
    kontrol bawaan disembunyikan, diganti tombol ▶ / ❚❚ / ↺.
+   Player dibuat lazy: saat klip pertama kali ditampilkan.
    ========================================================= */
-const ytState=[];   /* per klip: {p:player, fig, btn, bar, ready, done} */
+function ytAttach(s){
+  s.p=new YT.Player("yt-"+s.i,{events:{
+    onReady:()=>{s.ready=true; if(s.hold) s.p.pauseVideo()},
+    onStateChange:e=>{
+      const S=YT.PlayerState;
+      if(e.data===S.PLAYING){
+        if(s.hold){s.p.pauseVideo();return}   /* seekTo bisa memutar sendiri; tahan */
+        ytState.forEach(o=>{if(o&&o!==s&&o.ready&&o.p.getPlayerState()===S.PLAYING)o.p.pauseVideo()});
+        s.done=false; s.box.classList.add("playing"); ytIcon(s,"❚❚","Jeda klip");
+      }else if(e.data===S.ENDED){
+        ytRewind(s);
+      }else if(e.data===S.PAUSED&&!s.done){
+        s.box.classList.remove("playing"); ytIcon(s,"▶","Putar klip");
+      }
+    }
+  }});
+}
+function ytMount(i){
+  if(ytState[i]) return;
+  const c=YT_CLIPS[i], box=document.querySelector(`.vid[data-yt="${i}"]`);
+  /* playerVars ditulis di URL iframe, lalu iframe ini "diambil alih" YT.Player.
+     Iframe dibuat sendiri agar atribut referrerpolicy pasti terpasang (cegah Error 153). */
+  const pv={enablejsapi:1,start:c.start,end:c.end,controls:0,disablekb:1,rel:0,modestbranding:1,playsinline:1,fs:0,iv_load_policy:3};
+  if(location.origin&&location.origin!=="null") pv.origin=location.origin;
+  const f=document.createElement("iframe");
+  f.id="yt-"+i; f.title=c.caption; f.allow="autoplay; encrypted-media; picture-in-picture";
+  f.referrerPolicy="strict-origin-when-cross-origin";
+  f.src=`https://www.youtube.com/embed/${c.id}?`+new URLSearchParams(pv);
+  box.querySelector(".yt-slot").replaceWith(f);
+  const s={i,box,btn:box.querySelector(".cover"),bar:box.querySelector(".bar i"),ready:false,done:false,hold:false};
+  ytState[i]=s;
+  s.btn.addEventListener("click",()=>ytToggle(s));
+  if(ytApiReady) ytAttach(s);
+}
 function ytIcon(s,icon,label){s.btn.firstChild.textContent=icon;s.btn.setAttribute("aria-label",label)}
-function ytRewind(s){            /* kembali ke awal potongan, jeda, tombol ↺ */
-  const c=YT_CLIPS[s.i];
-  s.p.seekTo(c.start,true); s.p.pauseVideo();
-  s.done=true; s.fig.classList.remove("playing");
+function ytRewind(s){            /* selesai: kembali ke awal potongan, jeda, tombol ↺ */
+  s.hold=true; s.done=true;
+  s.p.seekTo(YT_CLIPS[s.i].start,true); s.p.pauseVideo();
+  s.box.classList.remove("playing");
   s.bar.style.width="100%"; ytIcon(s,"↺","Putar ulang klip");
+}
+function ytPark(i){              /* pindah klip: jeda & kembali ke start, tombol ▶ */
+  const s=ytState[i]; if(!s) return;
+  s.hold=true; s.done=false;
+  if(s.ready){s.p.pauseVideo(); s.p.seekTo(YT_CLIPS[i].start,true); s.p.pauseVideo()}
+  s.box.classList.remove("playing");
+  s.bar.style.width="0"; ytIcon(s,"▶","Putar klip");
 }
 function ytToggle(s){
   if(!s.ready) return;
   const c=YT_CLIPS[s.i], st=s.p.getPlayerState();
   if(st===YT.PlayerState.PLAYING||st===YT.PlayerState.BUFFERING){s.p.pauseVideo();return}
+  s.hold=false;
   if(s.done){s.done=false; s.p.seekTo(c.start,true); s.bar.style.width="0"}
   s.p.playVideo();
 }
 window.onYouTubeIframeAPIReady=function(){
-  document.querySelectorAll("figure[data-yt]").forEach(fig=>{
-    const i=+fig.dataset.yt;
-    const s={i,fig,btn:fig.querySelector(".cover"),bar:fig.querySelector(".bar i"),ready:false,done:false};
-    ytState[i]=s;
-    s.btn.addEventListener("click",()=>ytToggle(s));
-    s.p=new YT.Player("yt-"+i,{events:{
-      onReady:()=>{s.ready=true},
-      onStateChange:e=>{
-        if(e.data===YT.PlayerState.PLAYING){
-          if(s.done){s.p.pauseVideo();return}   /* seekTo setelah selesai bisa memutar sendiri */
-          ytState.forEach(o=>{if(o&&o!==s&&o.ready&&o.p.getPlayerState()===YT.PlayerState.PLAYING)o.p.pauseVideo()});
-          s.done=false; fig.classList.add("playing"); ytIcon(s,"❚❚","Jeda klip");
-        }else if(e.data===YT.PlayerState.ENDED){
-          ytRewind(s);
-        }else if(e.data===YT.PlayerState.PAUSED&&!s.done){
-          fig.classList.remove("playing"); ytIcon(s,"▶","Putar klip");
-        }
-      }
-    }});
-  });
+  ytApiReady=true;
+  ytState.forEach(s=>{if(s&&!s.p) ytAttach(s)});
   /* pantau posisi tiap 200 ms */
   setInterval(()=>ytState.forEach(s=>{
-    if(!s||!s.ready||s.p.getPlayerState()!==YT.PlayerState.PLAYING) return;
+    if(!s||!s.ready||s.hold) return;
+    const st=s.p.getPlayerState();   /* cek juga saat buffering setelah seek */
+    if(st!==YT.PlayerState.PLAYING&&st!==YT.PlayerState.BUFFERING) return;
     const c=YT_CLIPS[s.i], t=s.p.getCurrentTime();
     if(t<c.start-0.5){s.p.seekTo(c.start,true);return}
     if(t>=c.end){ytRewind(s);return}
