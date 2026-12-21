@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tahapan Hubungan di La La Land</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#0f0b2a; --night2:#1b1446; --ink:#f4f1ff; --muted:#b9b2dd;
+    --gold:#f5c542; --rose:#e86a8a; --line:rgba(255,255,255,.12);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--night);color:var(--ink);font-family:"Poppins",system-ui,sans-serif;line-height:1.7}
+  .sans{font-family:"Poppins",system-ui,sans-serif}
+
+  /* progress rail */
+  nav.rail{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:10;display:flex;flex-direction:column;gap:10px}
+  nav.rail a{width:12px;height:12px;border-radius:50%;border:2px solid var(--muted);display:block;position:relative}
+  nav.rail a.on{background:var(--gold);border-color:var(--gold)}
+  nav.rail a span{position:absolute;right:20px;top:-5px;white-space:nowrap;font-size:12px;color:var(--muted);opacity:0;transition:.2s;font-family:"Poppins",system-ui,sans-serif}
+  nav.rail a:hover span{opacity:1}
+
+  /* hero */
+  header{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:40px 24px;
+    background:radial-gradient(ellipse at 50% 120%,#3b2a8a 0%,var(--night2) 45%,var(--night) 80%);position:relative;overflow:hidden}
+  .stars{position:absolute;inset:0;pointer-events:none}
+  .stars i{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;opacity:.7;animation:tw 3s infinite alternate}
+  @keyframes tw{to{opacity:.15}}
+  header .kicker{letter-spacing:.3em;text-transform:uppercase;font-size:13px;color:var(--gold)}
+  header h1{font-size:clamp(28px,4.5vw,50px);font-weight:600;margin:14px 0 10px;line-height:1.15}
+  #intro p{text-align:justify;hyphens:auto}
+  header p{max-width:620px;color:var(--muted);font-size:15px;text-align:justify;text-align-last:center;hyphens:auto}
+  header .meta{margin-top:26px;font-size:14px;color:var(--muted)}
+  .scroll{margin-top:40px;font-size:13px;color:var(--gold);animation:bob 1.6s infinite}
+  @keyframes bob{50%{transform:translateY(6px)}}
+
+  main{max-width:860px;margin:0 auto;padding:0 22px}
+  section{padding:90px 0;border-bottom:1px solid var(--line)}
+  .num{font-size:13px;letter-spacing:.25em;text-transform:uppercase;color:var(--gold)}
+  h2{font-size:clamp(28px,4.5vw,42px);font-weight:400;margin:6px 0 4px}
+  .en{color:var(--muted);font-style:italic;margin-bottom:22px}
+  p{margin:12px 0}
+  .lead{font-size:19px}
+
+  /* stage timeline */
+  .timeline{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:26px 0}
+  .timeline div{padding:12px 6px;text-align:center;font-size:13px;border-radius:8px;background:rgba(255,255,255,.06)}
+  .timeline div b{display:block;color:var(--gold);font-size:18px}
+  @media(max-width:620px){.timeline{grid-template-columns:repeat(3,1fr)}}
+
+  /* video */
+  .clip{margin:26px 0;border-radius:14px;overflow:hidden;background:#000;border:1px solid var(--line)}
+  .clip .frame{position:relative;padding-top:56.25%}
+  .clip iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .clip figcaption{padding:10px 14px;font-size:13px;color:var(--muted);background:rgba(255,255,255,.04)}
+  .clip figcaption b{color:var(--gold)}
+  .clip .cover{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;background:transparent;border:0;cursor:pointer;padding:0}
+  .clip .cover span{width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(15,11,42,.82);border:1px solid var(--gold);color:var(--gold);font-size:26px;line-height:1;transition:opacity .2s}
+  .clip.playing .cover span{opacity:0}
+  .clip.playing .cover:hover span,.clip.playing .cover:focus-visible span{opacity:1}
+  .clip .bar{height:4px;background:rgba(255,255,255,.1)}
+  .clip .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s linear}
+  .clip figcaption .tag{display:inline-block;margin:4px 0 0;padding:1px 9px;border:1px solid var(--gold);border-radius:999px;color:var(--gold);font-size:11.5px}
+  ul.check li.miss{color:var(--muted)}
+  .tt{display:flex;justify-content:center;background:#111;padding:14px 0;min-height:200px}
+  .placeholder{padding:40px 22px;text-align:center;color:var(--muted);font-size:14px;border:2px dashed var(--line);border-radius:14px;margin:26px 0}
+  .placeholder code{color:var(--gold)}
+
+  /* sub-stage cards */
+  .subs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+  @media(max-width:620px){.subs{grid-template-columns:1fr}}
+  .sub{background:rgba(255,255,255,.05);border-left:3px solid var(--gold);padding:14px 16px;border-radius:0 10px 10px 0}
+  .sub h4{font-size:15px;color:var(--gold);margin-bottom:4px}
+  .sub p{margin:0;font-size:15.5px}
+  .note{background:rgba(232,106,138,.12);border-left:3px solid var(--rose);padding:12px 16px;border-radius:0 10px 10px 0;font-size:15px;margin:18px 0}
+  ul.check{list-style:none;margin:12px 0}
+  ul.check li{padding:4px 0;font-size:15.5px}
+
+  blockquote.q{font-size:clamp(22px,3.2vw,30px);text-align:center;font-style:italic;color:var(--gold);margin:30px auto;max-width:640px}
+  .refs li{margin:8px 0 8px 18px;font-size:14px;color:var(--muted)}
+  footer{text-align:center;padding:50px 20px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+
+<nav class="rail sans" id="rail"></nav>
+
+<header>
+  <div class="stars" id="stars"></div>
+  <div class="kicker sans">Teknik Komunikasi</div>
+  <h1>Analisis Tahapan Hubungan (DeVito, 2022) <br>dalam film <em>La La Land</em> (2016)</h1>
+  <p><b>La La Land (2016)</b> merupakan film asal Amerika Serikat yang disutradarai dan ditulis oleh Damien Chazelle. 
+    Film ini dibintangi oleh Ryan Gosling sebagai Sebastian Wilder dan Emma Stone sebagai Mia Dolan, serta didukung oleh John Legend, Rosemarie DeWitt, dan J.K. Simmons. 
+    Mengusung genre musikal, romantis, dan drama komedi, film ini mengangkat kisah percintaan, perjuangan meraih impian, serta perjalanan hubungan dua orang di tengah kehidupan Los Angeles.</p>
+  <div class="meta sans">Kelompok 1 4SD1 — Politeknik Statistika STIS</div>
+  <div class="scroll sans">▼ gulir untuk mulai</div>
+</header>
+
+<main>
+
+<section id="intro" data-label="Pengantar">
+  <div class="num sans">Pengantar</div>
+  <h2>Hubungan tidak berjalan lurus</h2>
+  <p class="lead">Menurut DeVito (2022), hubungan antarpribadi bergerak melalui enam tahap. Di tiap tahap, hubungan bisa maju, mundur, atau keluar (<em>exit</em>).</p>
+  <div class="timeline sans">
+    <div><b>1</b>Kontak</div><div><b>2</b>Pelibatan</div><div><b>3</b>Kedekatan</div>
+    <div><b>4</b>Perusakan</div><div><b>5</b>Perbaikan</div><div><b>6</b>Pemutusan</div>
+  </div>
+  <p><em>La La Land</em> (2016) merupakan film musikal romantis yang menceritakan kisah Mia, seorang perempuan yang bercita-cita menjadi aktris, dan Sebastian, seorang pianis jazz yang memiliki impian untuk membuka klub musik sendiri. Keduanya bertemu di Los Angeles, kota tempat mereka sama-sama berjuang untuk meraih impian.
+     Meskipun pertemuan awal mereka tidak berjalan mulus, seiring berjalannya waktu, Mia dan Sebastian mulai saling mengenal hingga tumbuh perasaan cinta di antara mereka.</p>
+  <p>Hubungan keduanya semakin dekat melalui berbagai momen kebersamaan. Mereka saling memberikan dukungan, motivasi, dan semangat untuk menghadapi kegagalan serta mengejar cita-cita masing-masing.
+     Namun, ketika kesempatan untuk mengembangkan karier mulai datang, muncul berbagai tantangan yang memengaruhi hubungan mereka. Perbedaan prioritas, kesibukan, dan harapan terhadap masa depan perlahan menimbulkan konflik di antara keduanya. Perjalanan Mia dan Sebastian pun memperlihatkan bagaimana sebuah hubungan dapat tumbuh, mengalami perubahan, menghadapi permasalahan, hingga sampai pada keputusan yang menentukan arah hubungan mereka.</p>
+</section>
+
+<section id="s1" data-label="1 · Kontak">
+  <div class="num sans">Tahap 1</div>
+  <h2>Kontak</h2>
+  <div class="en">Contact</div>
+  <div data-clip="kontak"></div>
+  <div class="subs">
+    <div class="sub"><h4>Perceptual contact</h4><p>Pertama kali mereka saling melihat di tengah kemacetan jalan tol: Sebastian membunyikan klakson ke arah Mia, dan Mia membalas dengan gestur kesal. Kemudian Mia mendengar permainan piano Sebastian dari luar restoran, masuk, dan terpikat. Namun Sebastian, yang baru saja dipecat, melewatinya begitu saja. Gambaran pertama mereka tentang satu sama lain terbentuk lewat indra dan cenderung negatif.</p></div>
+    <div class="sub"><h4>Interactional contact</h4><p>Beberapa waktu kemudian mereka bertemu di sebuah pesta. Sebastian bermain di band cover lagu 80-an, dan Mia sengaja meminta lagu "I Ran" untuk menggodanya. Setelah itu mereka bercakap untuk pertama kalinya, saling menyindir sambil mulai bertukar informasi dasar tentang diri masing-masing.</p></div>
+  </div>
+  <p>Di <em>perceptual contact</em> komunikasi sepenuhnya <strong>nonverbal</strong>: klakson, gestur, tatapan, dan musik. Di <em>interactional contact</em> pesan <strong>verbal</strong> mulai muncul, walau masih berupa sindiran.</p>
+</section>
+
+<section id="s2" data-label="2 · Pelibatan">
+  <div class="num sans">Tahap 2</div>
+  <h2>Pelibatan</h2>
+  <div class="en">Involvement</div>
+  <div data-clip="pelibatan"></div>
+  <div class="subs">
+    <div class="sub"><h4>Testing</h4><p>Sepulang pesta mereka berjalan bersama ke mobil dan menari di bukit saat senja. Lewat lagu, keduanya mengaku tidak saling tertarik, tetapi tetap bertahan dan terus bercanda. Masing-masing sedang menguji apakah kesan pertamanya benar.</p></div>
+    <div class="sub"><h4>Intensifying</h4><p>Mereka berjalan di studio film dan Mia bercerita tentang mimpinya menjadi aktris. Sebastian mengajaknya ke klub jazz dan mengungkapkan cintanya pada jazz serta mimpinya membuka klub sendiri. Hubungan makin dalam lewat kencan di bioskop.</p></div>
+  </div>
+  <p>Di tahap ini <em>self-disclosure</em> meningkat. Dalam Jendela Johari, daerah terbuka (<em>open</em>) mereka meluas: hal yang tadinya disimpan sendiri, seperti mimpi dan ketakutan gagal, kini diketahui pasangannya. Mereka pun menemukan kesamaan sebagai sesama pemimpi.</p>
+  <div class="note">Pintu EXIT: untuk datang ke kencan di bioskop, Mia meninggalkan makan malam dengan pacarnya saat itu, Greg. Hubungan Mia dengan Greg keluar (<em>exit</em>), sementara hubungannya dengan Sebastian bergerak maju.</div>
+</section>
+
+<section id="s3" data-label="3 · Kedekatan">
+  <div class="num sans">Tahap 3</div>
+  <h2>Kedekatan</h2>
+  <div class="en">Intimacy</div>
+  <div data-clip="kedekatan"></div>
+  <div class="subs">
+    <div class="sub"><h4>Interpersonal commitment</h4><p>Resmi berpacaran, berciuman, berdansa di planetarium, dan tinggal bersama.</p></div>
+    <div class="sub"><h4>Social bonding</h4><p>Hubungan mereka dibawa ke lingkungan keluarga: lewat telepon, Mia membela Sebastian ketika ibunya menanyakan pekerjaan dan rencana hidupnya. Mia juga hadir di konser The Messengers sebagai pasangan Sebastian.</p></div>
+  </div>
+  <div class="note">Benih masalah: setelah mendengar percakapan telepon Mia dengan ibunya, Sebastian bergabung dengan band The Messengers demi penghasilan tetap. Keputusan ini nanti menjauhkannya dari Mia.</div>
+</section>
+
+<section id="s4" data-label="4 · Perusakan">
+  <div class="num sans">Tahap 4</div>
+  <h2>Perusakan</h2>
+  <div class="en">Deterioration</div>
+  <div data-clip="perusakan"></div>
+  <div class="subs">
+    <div class="sub"><h4>Intrapersonal dissatisfaction</h4><p>Mia merasa Sebastian meninggalkan mimpinya sendiri. Sebastian merasa jerih payahnya tidak dihargai.</p></div>
+    <div class="sub"><h4>Interpersonal dissatisfaction</h4><p>Sebastian sibuk tur dan waktu bersama makin sedikit. Konflik meledak saat makan malam, lalu Sebastian tidak datang ke pertunjukan Mia.</p></div>
+  </div>
+  <p>Komunikasi berkurang secara kuantitas maupun kualitas. Keduanya menarik diri dan saling menyindir.</p>
+</section>
+
+<section id="s5" data-label="5 · Perbaikan">
+  <div class="num sans">Tahap 5</div>
+  <h2>Perbaikan</h2>
+  <div class="en">Repair</div>
+  <div data-clip="perbaikan"></div>
+  <div class="subs">
+    <div class="sub"><h4>Intrapersonal repair</h4><p>Setelah Mia pulang ke Boulder, Sebastian merenungkan kesalahannya karena tidak datang ke pertunjukan Mia, dan berniat menebusnya. Refleksi batin ini tidak tampak langsung di layar, tetapi terlihat dari tindakan yang ia ambil sesudahnya.</p></div>
+    <div class="sub"><h4>Interpersonal repair</h4><p>Sebastian menyetir ke rumah orang tua Mia dan membawa kabar undangan audisi. Mereka membicarakan ketakutan Mia untuk gagal lagi, sampai akhirnya Mia setuju datang. Itulah kesepakatan dan perilaku baru mereka: Sebastian mengantar dan mendampingi Mia ke audisi.</p></div>
+  </div>
+  <p>Dinilai dengan langkah perbaikan DeVito (2022):</p>
+  <ul class="check">
+    <li>✔ <em>Recognize the problem</em>: Sebastian sadar ia sudah mengecewakan Mia dan datang menemuinya</li>
+    <li>✔ <em>Engage in productive communication</em>: mereka membicarakan ketakutan Mia secara langsung, tanpa saling menyalahkan</li>
+    <li>✔ <em>Propose possible solutions</em>: Sebastian mengusulkan Mia tetap datang ke audisi</li>
+    <li>✔ <em>Affirm each other</em>: Sebastian meyakinkan Mia bahwa ia layak terus bermimpi</li>
+    <li class="miss">✘ <em>Integrate solutions into everyday behavior</em>: tidak terjadi. Setelah audisi, mereka tidak membangun kebiasaan baru bersama. Langkah yang hilang inilah yang membuat hubungan berlanjut ke pemutusan.</li>
+    <li>✔ <em>Risk giving without promise of reciprocity</em>: Sebastian mendukung karier Mia tanpa menuntut balasan, walaupun karier itu akan membawa Mia pergi</li>
+  </ul>
+</section>
+
+<section id="s6" data-label="6 · Pemutusan">
+  <div class="num sans">Tahap 6</div>
+  <h2>Pemutusan</h2>
+  <div class="en">Dissolution</div>
+  <div data-clip="pemutusan"></div>
+  <div class="subs">
+    <div class="sub"><h4>Interpersonal separation</h4><p>Di bangku Griffith Park, mereka membicarakan masa depan. Mia akan berangkat untuk syuting, Sebastian ingin membuka klubnya, dan mereka memilih mengejar mimpi masing-masing. Keduanya berkata akan selalu saling mencintai, lalu berpisah baik-baik.</p></div>
+    <div class="sub"><h4>Social/public separation</h4><p>Lima tahun kemudian perpisahan itu sudah tampak di depan umum. Mia menikah dengan pria lain dan punya anak, sedangkan Sebastian memiliki klub jazz sendiri.</p></div>
+  </div>
+  <p>Ketika Mia dan suaminya kebetulan masuk ke klub Sebastian, mereka saling bertatapan dan tersenyum tanpa bicara. Perpisahannya <strong>damai, tanpa permusuhan</strong>.</p>
+  <div class="note"><em>Relationship culture</em>: setiap hubungan meninggalkan idiom dan ritualnya sendiri. Nama dan logo klub "Seb's" adalah usulan Mia, dan saat melihat Mia di klubnya, Sebastian memainkan lagu yang dulu mempertemukan mereka. Hubungannya sudah berakhir, tetapi budaya hubungan itu masih tersisa sebagai pesan nonverbal.</div>
+</section>
+
+<section id="teori" data-label="Teori lain">
+  <div class="num sans">Kaitan teori</div>
+  <h2>Mengapa mereka bertemu, dan mengapa berpisah</h2>
+  <div class="subs">
+    <div class="sub"><h4>Attraction Theory</h4><p><em>Similarity</em>: keduanya seniman yang bermimpi besar. <em>Proximity</em>: sama-sama tinggal di Los Angeles dan berulang kali bertemu secara kebetulan. <em>Reciprocity of liking</em>: setelah sempat saling menyangkal, rasa suka mereka akhirnya berbalas.</p></div>
+    <div class="sub"><h4>Social Penetration Theory</h4><p>Menurut Altman &amp; Taylor (1973), keakraban terlihat dari keluasan (<em>breadth</em>) dan kedalaman (<em>depth</em>) obrolan. Obrolan Mia dan Sebastian berkembang dari sindiran ringan sampai ke lapisan <em>goals, aspirations</em> dan ketakutan terdalam mereka. Saat perusakan, obrolan itu menyempit lagi menjadi pertengkaran.</p></div>
+    <div class="sub"><h4>Social Exchange Theory</h4><p><em>Profit = Reward − Cost</em>. Sebastian masuk The Messengers demi <em>reward</em> berupa penghasilan tetap, dengan <em>cost</em> meninggalkan jazz yang ia cintai. Di akhir cerita, keduanya menilai <em>reward</em> dari mengejar mimpi lebih besar daripada <em>cost</em> untuk mempertahankan hubungan.</p></div>
+    <div class="sub"><h4>Equity Theory</h4><p>Sebastian merasa keuntungannya lebih kecil daripada kontribusinya: ia berkorban demi masa depan bersama, tetapi justru dikritik Mia. Sesuai teori ini, ia menjadi marah dan tidak puas, dan pertengkaran makan malam pun pecah.</p></div>
+  </div>
+</section>
+
+<section id="akhir" data-label="Kesimpulan">
+  <div class="num sans">Kesimpulan</div>
+  <h2>Pemutusan bukan berarti gagal</h2>
+  <p class="lead">Hubungan Mia dan Sebastian melewati keenam tahap DeVito. Perbaikan berhasil memulihkan komunikasi, tetapi solusinya tidak pernah menjadi kebiasaan sehari-hari, dan mereka memilih berpisah karena tujuan hidup yang berbeda. Hubungan bisa berakhir dengan sehat dan saling menghargai.</p>
+  <blockquote class="q">“Dalam suatu hubungan, ketika komunikasi mulai memudar, yang lainnya akan mengikuti.”</blockquote>
+  <h3 class="sans" style="font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-top:40px">Referensi</h3>
+  <ul class="refs sans">
+    <li>Altman, I., &amp; Taylor, D. A. (1973). <em>Social penetration: The development of interpersonal relationships</em>. Holt, Rinehart &amp; Winston.</li>
+    <li>DeVito, J. A. (2022). <em>The Interpersonal Communication Book</em> (16th ed., Global ed.). Pearson.</li>
+    <li>Chazelle, D. (Sutradara). (2016). <em>La La Land</em> [Film]. Lionsgate.</li>
+    <li>Lionsgate Movies. (2016). <em>La La Land Official Trailer – "Dreamers"</em> [Video]. YouTube.</li>
+    <li id="ref-tiktok"></li>
+  </ul>
+</section>
+
+</main>
+
+<footer class="sans">Praktikum Teknik Komunikasi · Politeknik Statistika STIS</footer>
+
+<script>
+/* =========================================================
+   ISI KLIP DI SINI
+   - type "youtube": id video + detik mulai (start) & berhenti (end)
+   - type "tiktok" : tempel URL video TikTok lengkap, contoh
+       https://www.tiktok.com/@akun/video/7212345678901234567
+   - Satu tahap boleh punya lebih dari satu klip.
+   - "show": sub-tahap yang BENAR-BENAR terlihat di klip itu saja
+     (jangan dipaksakan dua-duanya).
+   ========================================================= */
+const CLIPS = {
+  kontak: [
+    {type:"youtube", id:"0pdqf4P9MB8", start:16, end:47, show:"Perceptual contact",
+     caption:"Trailer resmi “Dreamers” 0:16–0:47 — Mia mendengar piano Sebastian di restoran, tatapan mereka bertemu"}
+  ],
+  pelibatan: [
+    {type:"youtube", id:"0pdqf4P9MB8", start:50, end:75, show:"Testing → Intensifying",
+     caption:"Trailer resmi 0:50–1:15 — berjalan bersama, menari di bukit, berjalan di studio film, kencan di bioskop"}
+  ],
+  kedekatan: [
+    {type:"youtube", id:"0pdqf4P9MB8", start:88, end:108, show:"Interpersonal commitment",
+     caption:"Trailer resmi 1:28–1:48 — saling mendukung mimpi, bergandengan tangan di observatorium"},
+    {type:"youtube", id:"0pdqf4P9MB8", start:123, end:128, show:"Interpersonal commitment",
+     caption:"Trailer resmi 2:03–2:08 — berciuman dan berdansa di planetarium"}
+  ],
+  perusakan: [ /* {type:"tiktok", url:"https://www.tiktok.com/@.../video/...", show:"Interpersonal dissatisfaction", caption:"Pertengkaran makan malam"} */ ],
+  perbaikan: [ /* {type:"tiktok", url:"...", show:"Interpersonal repair", caption:"Sebastian menjemput Mia untuk audisi"} */ ],
+  pemutusan: [ /* {type:"tiktok", url:"...", show:"Interpersonal separation", caption:"Obrolan di bangku Griffith Park"},
+                {type:"tiktok", url:"...", show:"Social/public separation", caption:"Epilog lima tahun kemudian"} */ ]
+};
+function tag(c){return c.show?`<br><span class="tag">Terlihat: ${esc(c.show)}</span>`:""}
+
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+let needTikTok=false;
+const YT_CLIPS=[];   /* klip YouTube yang dirender, urut sesuai indeks data-yt */
+function fmt(sec){sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0")}
+document.querySelectorAll("[data-clip]").forEach(slot=>{
+  const list=CLIPS[slot.dataset.clip]||[];
+  if(!list.length){
+    slot.innerHTML=`<div class="placeholder sans">Klip belum diisi.<br>Tambahkan URL TikTok di bagian <code>CLIPS.${slot.dataset.clip}</code> pada kode.</div>`;
+    return;
+  }
+  slot.innerHTML=list.map(c=>{
+    if(c.type==="youtube"){
+      /* playerVars ditulis di URL iframe, lalu iframe ini "diambil alih" YT.Player.
+         Iframe dibuat sendiri agar atribut referrerpolicy pasti terpasang (cegah Error 153). */
+      const i=YT_CLIPS.push(c)-1;
+      const pv={enablejsapi:1,start:c.start,end:c.end,controls:0,disablekb:1,rel:0,modestbranding:1,playsinline:1,fs:0,iv_load_policy:3};
+      if(location.origin&&location.origin!=="null") pv.origin=location.origin;
+      const src=`https://www.youtube.com/embed/${c.id}?`+new URLSearchParams(pv);
+      return `<figure class="clip" data-yt="${i}"><div class="frame"><iframe id="yt-${i}" src="${src}" title="${esc(c.caption)}" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe><button class="cover" type="button" aria-label="Putar klip"><span>▶</span></button></div><div class="bar"><i></i></div><figcaption><b>▶</b> ${esc(c.caption)} (${fmt(c.end-c.start)})${tag(c)}</figcaption></figure>`;
+    }
+    if(c.type==="tiktok"){
+      needTikTok=true;
+      const m=c.url.match(/video\/(\d+)/); const vid=m?m[1]:"";
+      return `<figure class="clip"><div class="tt"><blockquote class="tiktok-embed" cite="${esc(c.url)}" data-video-id="${vid}" style="max-width:605px;min-width:325px;margin:0"><section><a href="${esc(c.url)}">Lihat di TikTok</a></section></blockquote></div><figcaption><b>▶</b> ${esc(c.caption||"Klip TikTok")}${tag(c)}</figcaption></figure>`;
+    }
+    return "";
+  }).join("");
+});
+if(needTikTok){
+  const s=document.createElement("script");s.async=true;s.src="https://www.tiktok.com/embed.js";document.body.appendChild(s);
+  document.getElementById("ref-tiktok").textContent="Potongan adegan film diambil dari TikTok (tautan tercantum pada setiap klip).";
+}
+
+/* =========================================================
+   KLIP YOUTUBE TERPOTONG (YouTube IFrame Player API)
+   Penonton hanya bisa memutar rentang start–end:
+   kontrol bawaan disembunyikan, diganti tombol ▶ / ❚❚ / ↺.
+   ========================================================= */
+const ytState=[];   /* per klip: {p:player, fig, btn, bar, ready, done} */
+function ytIcon(s,icon,label){s.btn.firstChild.textContent=icon;s.btn.setAttribute("aria-label",label)}
+function ytRewind(s){            /* kembali ke awal potongan, jeda, tombol ↺ */
+  const c=YT_CLIPS[s.i];
+  s.p.seekTo(c.start,true); s.p.pauseVideo();
+  s.done=true; s.fig.classList.remove("playing");
+  s.bar.style.width="100%"; ytIcon(s,"↺","Putar ulang klip");
+}
+function ytToggle(s){
+  if(!s.ready) return;
+  const c=YT_CLIPS[s.i], st=s.p.getPlayerState();
+  if(st===YT.PlayerState.PLAYING||st===YT.PlayerState.BUFFERING){s.p.pauseVideo();return}
+  if(s.done){s.done=false; s.p.seekTo(c.start,true); s.bar.style.width="0"}
+  s.p.playVideo();
+}
+window.onYouTubeIframeAPIReady=function(){
+  document.querySelectorAll("figure[data-yt]").forEach(fig=>{
+    const i=+fig.dataset.yt;
+    const s={i,fig,btn:fig.querySelector(".cover"),bar:fig.querySelector(".bar i"),ready:false,done:false};
+    ytState[i]=s;
+    s.btn.addEventListener("click",()=>ytToggle(s));
+    s.p=new YT.Player("yt-"+i,{events:{
+      onReady:()=>{s.ready=true},
+      onStateChange:e=>{
+        if(e.data===YT.PlayerState.PLAYING){
+          if(s.done){s.p.pauseVideo();return}   /* seekTo setelah selesai bisa memutar sendiri */
+          ytState.forEach(o=>{if(o&&o!==s&&o.ready&&o.p.getPlayerState()===YT.PlayerState.PLAYING)o.p.pauseVideo()});
+          s.done=false; fig.classList.add("playing"); ytIcon(s,"❚❚","Jeda klip");
+        }else if(e.data===YT.PlayerState.ENDED){
+          ytRewind(s);
+        }else if(e.data===YT.PlayerState.PAUSED&&!s.done){
+          fig.classList.remove("playing"); ytIcon(s,"▶","Putar klip");
+        }
+      }
+    }});
+  });
+  /* pantau posisi tiap 200 ms */
+  setInterval(()=>ytState.forEach(s=>{
+    if(!s||!s.ready||s.p.getPlayerState()!==YT.PlayerState.PLAYING) return;
+    const c=YT_CLIPS[s.i], t=s.p.getCurrentTime();
+    if(t<c.start-0.5){s.p.seekTo(c.start,true);return}
+    if(t>=c.end){ytRewind(s);return}
+    s.bar.style.width=Math.min(100,Math.max(0,(t-c.start)/(c.end-c.start)*100))+"%";
+  }),200);
+};
+if(YT_CLIPS.length){
+  const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.body.appendChild(s);
+}
+
+/* bintang di hero */
+const st=document.getElementById("stars");
+for(let i=0;i<80;i++){const e=document.createElement("i");e.style.left=Math.random()*100+"%";e.style.top=Math.random()*80+"%";e.style.animationDelay=Math.random()*3+"s";st.appendChild(e)}
+
+/* navigasi titik di kanan */
+const rail=document.getElementById("rail"), secs=[...document.querySelectorAll("section[data-label]")];
+secs.forEach(s=>{const a=document.createElement("a");a.href="#"+s.id;a.innerHTML=`<span>${s.dataset.label}</span>`;rail.appendChild(a)});
+const dots=[...rail.children];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){dots.forEach(d=>d.classList.remove("on"));dots[secs.indexOf(e.target)].classList.add("on")}}),{rootMargin:"-45% 0px -50% 0px"});
+secs.forEach(s=>io.observe(s));
+</script>
+</body>
+</html>
