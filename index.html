@@ -106,6 +106,10 @@
   @media(max-width:620px){.subs{grid-template-columns:1fr}}
   .sub{background:rgba(255,255,255,.05);border-left:3px solid var(--gold);padding:14px 16px;border-radius:0 10px 10px 0}
   .sub h4{font-size:15px;color:var(--gold);margin-bottom:4px}
+  /* kartu sub-tahap yang adegannya tidak ada di trailer (bisa dipakai di tahap mana pun) */
+  .sub.offscreen{border-left:2px dashed var(--muted)}
+  .sub.offscreen p{font-style:italic;color:var(--muted)}
+  .sub.offscreen .offnote{margin-top:6px;font-size:.8em}
   .sub p{margin:0;font-size:14px;line-height:1.65}
   .note{background:rgba(232,106,138,.12);border-left:3px solid var(--rose);padding:12px 16px;border-radius:0 10px 10px 0;font-size:15px;margin:18px 0;transition:box-shadow .3s,background .3s}
   .note.lit{background:rgba(232,106,138,.18);box-shadow:inset 3px 0 0 var(--rose),0 0 0 1px rgba(232,106,138,.65),0 0 22px rgba(232,106,138,.3)}
@@ -171,7 +175,7 @@
     <div class="sub"><h4>Intensifying</h4><p>Mereka berjalan bersama di studio film, lalu Sebastian mengajak Mia ke klub jazz. Di sana Sebastian bercerita dengan penuh semangat, tanda ia mulai membuka diri tentang hal yang ia cintai. Hubungan makin dalam lewat kencan di bioskop.</p></div>
   </div>
   <p>Di tahap ini <em>self-disclosure</em> meningkat. Melalui kebersamaan dan percakapan, keduanya mulai menunjukkan ketertarikan serta mengenal minat, kecintaan, dan impian masing-masing. Sebastian mulai terbuka mengenai kecintaannya terhadap musik jazz, sementara mereka juga menemukan kesamaan sebagai dua orang yang sama-sama memiliki impian besar.</p>
-  <div class="note">Pintu EXIT: untuk datang ke kencan di bioskop, Mia meninggalkan makan malam dengan pacarnya saat itu, Greg. Hubungan Mia dengan Greg keluar (<em>exit</em>), sementara hubungannya dengan Sebastian bergerak maju.</div>
+  <div class="note"><strong>EXIT Mia–Greg:</strong> Saat sedang makan malam bersama Greg, Mia memutuskan meninggalkan kencan tersebut setelah mendengar alunan piano yang mengingatkannya pada Sebastian. Keputusan ini menunjukkan bahwa Mia mulai menjauh dari interaksinya dengan Greg dan memilih melanjutkan kedekatannya dengan Sebastian.</div>
 </section>
 
 <section id="s3" data-label="3 · Kedekatan">
@@ -181,7 +185,7 @@
   <div data-clip="kedekatan"></div>
   <div class="subs">
     <div class="sub"><h4>Interpersonal commitment</h4><p>Resmi berpacaran, berciuman, berdansa di planetarium, dan tinggal bersama.</p></div>
-    <div class="sub"><h4>Social bonding</h4><p>Hubungan mereka dibawa ke lingkungan keluarga: lewat telepon, Mia membela Sebastian ketika ibunya menanyakan pekerjaan dan rencana hidupnya. Mia juga hadir di konser The Messengers sebagai pasangan Sebastian.</p></div>
+    <div class="sub offscreen"><h4>Social bonding</h4><p>Hubungan mereka dibawa ke lingkungan keluarga: lewat telepon, Mia membela Sebastian ketika ibunya menanyakan pekerjaan dan rencana hidupnya.</p><p class="offnote">Adegan ini tidak ditampilkan di trailer.</p></div>
   </div>
   <div class="note">Benih masalah: setelah mendengar percakapan telepon Mia dengan ibunya, Sebastian bergabung dengan band The Messengers demi penghasilan tetap. Keputusan ini nanti menjauhkannya dari Mia.</div>
 </section>
@@ -301,10 +305,10 @@ const CLIPS = {
      tag:"Pintu EXIT", source:"Potongan film", exit:true}
   ],
   kedekatan: [
-    {type:"youtube", id:"0pdqf4P9MB8", start:88, end:108, show:"Interpersonal commitment", source:"Trailer resmi Lionsgate",
-     caption:"Trailer resmi 1:28–1:48 — saling mendukung mimpi, bergandengan tangan di observatorium"},
-    {type:"youtube", id:"0pdqf4P9MB8", start:123, end:128, show:"Interpersonal commitment", source:"Trailer resmi Lionsgate",
-     caption:"Trailer resmi 2:03–2:08 — berciuman dan berdansa di planetarium"}
+    {type:"youtube", id:"0pdqf4P9MB8",
+     segments:[{start:100, end:104}, {start:123, end:128}],
+     caption:"Trailer resmi “Dreamers” 1:40–1:44 & 2:03–2:08 — pagi bersama di rumah, berciuman, berdansa di planetarium",
+     tag:"Interpersonal commitment", source:"Trailer resmi Lionsgate"}
   ],
   perusakan: [ /* {type:"tiktok", url:"https://www.tiktok.com/@.../video/...", show:"Interpersonal dissatisfaction", caption:"Pertengkaran makan malam"} */ ],
   perbaikan: [ /* {type:"tiktok", url:"...", show:"Interpersonal repair", caption:"Sebastian menjemput Mia untuk audisi"} */ ],
