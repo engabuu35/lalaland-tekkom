@@ -26,13 +26,16 @@
 
   /* hero */
   header{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:40px 24px;
-    background:radial-gradient(ellipse at 50% 120%,#3b2a8a 0%,var(--night2) 45%,var(--night) 80%);position:relative;overflow:hidden}
+    background:radial-gradient(ellipse 55% 40% at 50% 45%,rgba(15,11,42,.6),transparent 75%),
+      linear-gradient(180deg,rgba(15,11,42,.55) 0%,rgba(15,11,42,.35) 45%,rgba(15,11,42,.55) 75%,var(--night) 100%),
+      url("img/hero.jpg") 82% center/cover no-repeat,var(--night);
+    position:relative;overflow:hidden;text-shadow:0 2px 12px rgba(0,0,0,.55)}
   .stars{position:absolute;inset:0;pointer-events:none}
   .stars i{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;opacity:.7;animation:tw 3s infinite alternate}
   @keyframes tw{to{opacity:.15}}
   header .kicker{letter-spacing:.3em;text-transform:uppercase;font-size:13px;color:var(--gold)}
   header h1{font-size:clamp(28px,4.5vw,50px);font-weight:600;margin:14px 0 10px;line-height:1.15}
-  #intro p{text-align:justify;hyphens:auto}
+  section p{text-align:justify;hyphens:auto}
   header p{max-width:620px;color:var(--muted);font-size:15px;text-align:justify;text-align-last:center;hyphens:auto}
   header .meta{margin-top:26px;font-size:14px;color:var(--muted)}
   .scroll{margin-top:40px;font-size:13px;color:var(--gold);animation:bob 1.6s infinite}
@@ -68,6 +71,8 @@
   .cz-tabs{display:flex;gap:10px;justify-content:center;margin:0 0 12px}
   .cz-tabs button{width:26px;height:26px;padding:0;border-radius:50%;border:2px solid var(--muted);background:transparent;color:var(--muted);font:600 12px/1 "Poppins",system-ui,sans-serif;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
   .cz-tabs button[aria-selected="true"]{background:var(--acc);border-color:transparent;color:var(--night)}
+  .cz-tabs button.exit{border-color:var(--rose);color:var(--rose)}
+  .cz-tabs button.exit[aria-selected="true"]{background:var(--rose);border-color:transparent;color:var(--night)}
   .cz-tabs button:focus-visible,.cz-nav:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
   .cz-view{position:relative;overflow:hidden;touch-action:pan-y}
   .cz-track{display:flex;transition:transform .4s ease}
@@ -76,7 +81,8 @@
   .cz-nav.prev{left:10px}.cz-nav.next{right:10px}
   .cz-nav:disabled{opacity:.25;cursor:default}
   @media(prefers-reduced-motion:reduce){.cz-track{transition:none}}
-  .clip .bar{height:4px;background:rgba(255,255,255,.1)}
+  .clip .bar{position:relative;height:4px;background:rgba(255,255,255,.1)}
+  .clip .bar .seam{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(255,255,255,.75);z-index:1}
   .clip .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s linear}
   .clip figcaption .src{display:block;margin-top:2px;font-size:11px;opacity:.75}
   .clip .frame.off{background:linear-gradient(135deg,#1b1442,var(--night))}
@@ -85,6 +91,10 @@
   .clip .off-txt b{color:var(--gold);font-size:15px}
   .clip .off-txt span{max-width:520px;color:#fff;font-size:14px;line-height:1.5}
   .vid.off .bar{display:none}
+  /* klip Pintu EXIT: seluruh keterangan & progress bar memakai --rose */
+  .vid.exit .bar i{background:var(--rose)}
+  .clip.exit-on figcaption,.clip.exit-on figcaption b{color:var(--rose)}
+  .clip.exit-on figcaption .tag{color:var(--rose);border-color:var(--rose)}
   .clip figcaption .tag{display:table;margin:6px 0 0;padding:1px 9px;border:1px solid var(--gold);border-radius:999px;color:var(--gold);font-size:11.5px}
   ul.check li.miss{color:var(--muted)}
   .tt{display:flex;justify-content:center;background:#111;padding:14px 0;min-height:200px}
@@ -96,8 +106,9 @@
   @media(max-width:620px){.subs{grid-template-columns:1fr}}
   .sub{background:rgba(255,255,255,.05);border-left:3px solid var(--gold);padding:14px 16px;border-radius:0 10px 10px 0}
   .sub h4{font-size:15px;color:var(--gold);margin-bottom:4px}
-  .sub p{margin:0;font-size:15.5px}
-  .note{background:rgba(232,106,138,.12);border-left:3px solid var(--rose);padding:12px 16px;border-radius:0 10px 10px 0;font-size:15px;margin:18px 0}
+  .sub p{margin:0;font-size:14px;line-height:1.65}
+  .note{background:rgba(232,106,138,.12);border-left:3px solid var(--rose);padding:12px 16px;border-radius:0 10px 10px 0;font-size:15px;margin:18px 0;transition:box-shadow .3s,background .3s}
+  .note.lit{background:rgba(232,106,138,.18);box-shadow:inset 3px 0 0 var(--rose),0 0 0 1px rgba(232,106,138,.65),0 0 22px rgba(232,106,138,.3)}
   ul.check{list-style:none;margin:12px 0}
   ul.check li{padding:4px 0;font-size:15.5px}
 
@@ -143,10 +154,11 @@
   <div class="en">Contact</div>
   <div data-clip="kontak"></div>
   <div class="subs">
-    <div class="sub"><h4>Perceptual contact</h4><p>Pertama kali mereka saling melihat di tengah kemacetan jalan tol: Sebastian membunyikan klakson ke arah Mia, dan Mia membalas dengan gestur kesal. Kemudian Mia mendengar permainan piano Sebastian dari luar restoran, masuk, dan terpikat. Namun Sebastian, yang baru saja dipecat, melewatinya begitu saja. Gambaran pertama mereka tentang satu sama lain terbentuk lewat indra dan cenderung negatif.</p></div>
+    <div class="sub"><h4>Perceptual contact</h4><p>Pertemuan pertama Mia dan Sebastian terjadi di tengah kemacetan jalan tol. Sebastian membunyikan klakson ke arah Mia, sementara Mia membalasnya dengan gestur kesal. Kesan awal keduanya pun cenderung negatif. Beberapa waktu kemudian, Mia kembali melihat Sebastian ketika mendengar alunan piano dari sebuah restoran. Ia masuk dan terpikat oleh permainan piano Sebastian. 
+      Namun, suasana tersebut berakhir ketika Sebastian justru dipecat oleh pemilik restoran karena memainkan musik jazz yang tidak sesuai dengan arahan.</p></div>
     <div class="sub"><h4>Interactional contact</h4><p>Beberapa waktu kemudian mereka bertemu di sebuah pesta. Sebastian bermain di band cover lagu 80-an, dan Mia sengaja meminta lagu "I Ran" untuk menggodanya. Setelah itu mereka bercakap untuk pertama kalinya, saling menyindir sambil mulai bertukar informasi dasar tentang diri masing-masing.</p></div>
   </div>
-  <p>Di <em>perceptual contact</em> komunikasi sepenuhnya <strong>nonverbal</strong>: klakson, gestur, tatapan, dan musik. Di <em>interactional contact</em> pesan <strong>verbal</strong> mulai muncul, walau masih berupa sindiran.</p>
+  <p>Pada tahap <em>perceptual contact</em>, Mia dan Sebastian mulai mengenali satu sama lain melalui isyarat <strong>nonverbal</strong>, seperti klakson, gestur, tatapan, dan alunan musik. Sementara itu, pada tahap <em>interactional contact</em>, komunikasi <strong>verbal</strong> mulai terjalin, meskipun masih diwarnai sindiran dan respons yang kurang bersahabat.</p>
 </section>
 
 <section id="s2" data-label="2 · Pelibatan">
@@ -155,10 +167,10 @@
   <div class="en">Involvement</div>
   <div data-clip="pelibatan"></div>
   <div class="subs">
-    <div class="sub"><h4>Testing</h4><p>Sepulang pesta mereka berjalan bersama ke mobil dan menari di bukit saat senja. Lewat lagu, keduanya mengaku tidak saling tertarik, tetapi tetap bertahan dan terus bercanda. Masing-masing sedang menguji apakah kesan pertamanya benar.</p></div>
-    <div class="sub"><h4>Intensifying</h4><p>Mereka berjalan di studio film dan Mia bercerita tentang mimpinya menjadi aktris. Sebastian mengajaknya ke klub jazz dan mengungkapkan cintanya pada jazz serta mimpinya membuka klub sendiri. Hubungan makin dalam lewat kencan di bioskop.</p></div>
+    <div class="sub"><h4>Testing</h4><p>Sepulang pesta, mereka berjalan berdua di malam hari, lalu menari di bukit saat senja. Gerakan tari mereka saling menantang dan menggoda, seolah masing-masing sedang menguji apakah kesan pertamanya benar.</p></div>
+    <div class="sub"><h4>Intensifying</h4><p>Mereka berjalan bersama di studio film, lalu Sebastian mengajak Mia ke klub jazz. Di sana Sebastian bercerita dengan penuh semangat, tanda ia mulai membuka diri tentang hal yang ia cintai. Hubungan makin dalam lewat kencan di bioskop.</p></div>
   </div>
-  <p>Di tahap ini <em>self-disclosure</em> meningkat. Dalam Jendela Johari, daerah terbuka (<em>open</em>) mereka meluas: hal yang tadinya disimpan sendiri, seperti mimpi dan ketakutan gagal, kini diketahui pasangannya. Mereka pun menemukan kesamaan sebagai sesama pemimpi.</p>
+  <p>Di tahap ini <em>self-disclosure</em> meningkat. Melalui kebersamaan dan percakapan, keduanya mulai menunjukkan ketertarikan serta mengenal minat, kecintaan, dan impian masing-masing. Sebastian mulai terbuka mengenai kecintaannya terhadap musik jazz, sementara mereka juga menemukan kesamaan sebagai dua orang yang sama-sama memiliki impian besar.</p>
   <div class="note">Pintu EXIT: untuk datang ke kencan di bioskop, Mia meninggalkan makan malam dengan pacarnya saat itu, Greg. Hubungan Mia dengan Greg keluar (<em>exit</em>), sementara hubungannya dengan Sebastian bergerak maju.</div>
 </section>
 
@@ -258,6 +270,11 @@
    - Satu tahap boleh punya lebih dari satu klip.
    - "show": sub-tahap yang BENAR-BENAR terlihat di klip itu saja
      (jangan dipaksakan dua-duanya).
+   - "segments" (opsional, YouTube): beberapa potongan dari video yang sama,
+       segments:[{start:3117, end:3129}, {start:3175, end:3189}]
+     diputar berurutan tanpa jeda, menggantikan start/end tunggal.
+   - "tag" (opsional): label tambahan di caption, mis. "Pintu EXIT".
+   - "exit:true": klip pintu EXIT, tab & keterangannya berwarna --rose.
    - "source": asal klip, tampil kecil di caption
      ("Trailer resmi Lionsgate" / "Klip resmi Lionsgate" / "Potongan film").
    - "backup" (opsional): sumber cadangan dengan format sama, dicoba
@@ -269,15 +286,19 @@
 const CLIPS = {
   kontak: [
     {type:"youtube", id:"DuzuJXdn37U", start:346, end:356, show:"Perceptual contact", source:"Potongan film",
-     caption:"Adegan klakson di jalan tol — pertemuan pertama Mia & Sebastian"},
+     caption:"Pertemuan pertama Mia & Sebastian"},
     {type:"youtube", id:"0pdqf4P9MB8", start:16, end:47, show:"Perceptual contact", source:"Trailer resmi Lionsgate",
-     caption:"Trailer resmi “Dreamers” 0:16–0:47 — Mia mendengar piano Sebastian di restoran, tatapan mereka bertemu"},
+     caption:"Mia mendengar piano Sebastian di restoran, tatapan mereka bertemu"},
     {type:"youtube", id:"DuzuJXdn37U", start:1766, end:1786, show:"Interactional contact", source:"Potongan film",
-     caption:"Bertemu lagi di sebuah pesta — Mia sengaja meminta lagu “I Ran” untuk menggoda Sebastian, lalu mereka bercakap untuk pertama kalinya: saling menyindir sambil bertukar informasi dasar tentang diri masing-masing"}
+     caption:"Mereka bercakap untuk pertama kali"}
   ],
   pelibatan: [
     {type:"youtube", id:"0pdqf4P9MB8", start:50, end:75, show:"Testing → Intensifying", source:"Trailer resmi Lionsgate",
-     caption:"Trailer resmi 0:50–1:15 — berjalan bersama, menari di bukit, berjalan di studio film, kencan di bioskop"}
+     caption:"Trailer resmi 0:50–1:15 — berjalan bersama, menari di bukit, berjalan di studio film, kencan di bioskop"},
+    {type:"youtube", id:"DuzuJXdn37U",
+     segments:[{start:3117, end:3129}, {start:3175, end:3189}],
+     caption:"Mia meninggalkan makan malam bersama Greg untuk menemui Sebastian",
+     tag:"Pintu EXIT", source:"Potongan film", exit:true}
   ],
   kedekatan: [
     {type:"youtube", id:"0pdqf4P9MB8", start:88, end:108, show:"Interpersonal commitment", source:"Trailer resmi Lionsgate",
@@ -290,13 +311,23 @@ const CLIPS = {
   pemutusan: [ /* {type:"tiktok", url:"...", show:"Interpersonal separation", caption:"Obrolan di bangku Griffith Park"},
                 {type:"tiktok", url:"...", show:"Social/public separation", caption:"Epilog lima tahun kemudian"} */ ]
 };
-function tag(c){return c.show?`<span class="tag">Terlihat: ${esc(c.show)}</span>`:""}
+function tag(c){
+  return (c.show?`<span class="tag">Terlihat: ${esc(c.show)}</span>`:"")+(c.tag?`<span class="tag">${esc(c.tag)}</span>`:"");
+}
+/* segmen klip YouTube: "segments" atau start/end tunggal (= 1 segmen) */
+function segs(a){return a.segments&&a.segments.length?a.segments:[{start:a.start,end:a.end}]}
+function segTotal(a){return segs(a).reduce((n,g)=>n+(g.end-g.start),0)}
+function seamHTML(a){                 /* garis tipis di titik sambungan antarsegmen */
+  const g=segs(a), T=segTotal(a); let acc=0, h="";
+  for(let k=0;k<g.length-1;k++){acc+=g[k].end-g[k].start; h+=`<span class="seam" style="left:${(acc/T*100).toFixed(2)}%"></span>`}
+  return h;
+}
 
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function fmt(sec){sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0")}
 function capHTML(c){
   const a=c._alt||c;   /* sumber yang sedang dipakai (asli atau cadangan) */
-  const dur=a.type==="youtube"?` (${fmt(a.end-a.start)})`:"";
+  const dur=a.type==="youtube"?` (${fmt(segTotal(a))})`:"";
   const src=a.source||c.source;
   return `<b>▶</b> ${esc(c.caption||(c.type==="tiktok"?"Klip TikTok":""))}${dur}${src?`<span class="src">Sumber: ${esc(src)}</span>`:""}${tag(c)}`;
 }
@@ -325,7 +356,7 @@ function ttLoad(){
 function unitHTML(c){
   if(c.type==="youtube"){
     const i=YT_CLIPS.push(c)-1;
-    return `<div class="vid" data-yt="${i}"><div class="frame"><div class="yt-slot"></div><button class="cover" type="button" aria-label="Putar klip"><span>▶</span></button></div><div class="bar"><i></i></div></div>`;
+    return `<div class="vid${c.exit?" exit":""}" data-yt="${i}"><div class="frame"><div class="yt-slot"></div><button class="cover" type="button" aria-label="Putar klip"><span>▶</span></button></div><div class="bar"><i></i>${seamHTML(c)}</div></div>`;
   }
   if(c.type==="tiktok"){needTikTok=true; return ttHTML(c.url)}
   return "";
@@ -340,14 +371,14 @@ document.querySelectorAll("[data-clip]").forEach(slot=>{
   }
   /* 1 klip: tampil biasa, tanpa tab */
   if(list.length===1){
-    slot.innerHTML=`<figure class="clip">${unitHTML(list[0])}<figcaption>${capHTML(list[0])}</figcaption></figure>`;
+    slot.innerHTML=`<figure class="clip${list[0].exit?" exit-on":""}">${unitHTML(list[0])}<figcaption>${capHTML(list[0])}</figcaption></figure>`;
     const v=slot.querySelector(".vid"); if(v) ytMount(+v.dataset.yt);
     return;
   }
   /* >1 klip: carousel menyamping */
   const sec=slot.closest("section"), acc=ACCENT[sec&&sec.id]||"var(--gold)";
   slot.innerHTML=`<div class="carousel" style="--acc:${acc}">
-    <div class="cz-tabs sans" role="tablist" aria-label="Pilih klip">${list.map((c,n)=>`<button type="button" role="tab" aria-selected="${n===0}" aria-label="Klip ${n+1}">${n+1}</button>`).join("")}</div>
+    <div class="cz-tabs sans" role="tablist" aria-label="Pilih klip">${list.map((c,n)=>`<button type="button" role="tab" aria-selected="${n===0}" aria-label="Klip ${n+1}${c.exit?" (Pintu EXIT)":""}"${c.exit?' class="exit"':""}>${n+1}</button>`).join("")}</div>
     <figure class="clip">
       <div class="cz-view">
         <div class="cz-track">${list.map(c=>`<div class="slide">${unitHTML(c)}</div>`).join("")}</div>
@@ -358,7 +389,8 @@ document.querySelectorAll("[data-clip]").forEach(slot=>{
     </figure></div>`;
   const car=slot.querySelector(".carousel"), tabs=[...car.querySelectorAll(".cz-tabs button")],
         track=car.querySelector(".cz-track"), slides=[...track.children], cap=car.querySelector("figcaption"),
-        prev=car.querySelector(".prev"), next=car.querySelector(".next"), view=car.querySelector(".cz-view");
+        prev=car.querySelector(".prev"), next=car.querySelector(".next"), view=car.querySelector(".cz-view"),
+        fig=car.querySelector("figure.clip"), notes=sec?[...sec.querySelectorAll(".note")]:[];
   let cur=-1;
   function go(n){
     if(n<0||n>=list.length||n===cur) return;
@@ -370,6 +402,8 @@ document.querySelectorAll("[data-clip]").forEach(slot=>{
     tabs.forEach((t,k)=>t.setAttribute("aria-selected",k===n));
     slides.forEach((s,k)=>s.toggleAttribute("inert",k!==n));
     cap.innerHTML=capHTML(list[n]);
+    fig.classList.toggle("exit-on",!!list[n].exit);              /* warna --rose hanya saat klip EXIT aktif */
+    notes.forEach(el=>el.classList.toggle("lit",!!list[n].exit)); /* sorot catatan Pintu EXIT */
     prev.disabled=n===0; next.disabled=n===list.length-1;
     const nv=slides[n].querySelector(".vid"); if(nv) ytMount(+nv.dataset.yt);   /* lazy, tanpa autoplay */
   }
@@ -429,7 +463,7 @@ function ytMount(i){
   if(YT_PLAYERS.has(i)) return;                    /* player per klip hanya dibuat sekali */
   const c=YT_CLIPS[i], box=document.querySelector(`.vid[data-yt="${i}"]`);
   /* iframe dibuat sendiri agar referrerpolicy pasti terpasang (cegah Error 153) */
-  const pv={enablejsapi:1,autoplay:0,start:c.start,controls:0,disablekb:1,rel:0,modestbranding:1,playsinline:1,fs:0,iv_load_policy:3};
+  const pv={enablejsapi:1,autoplay:0,start:Math.floor(segs(c)[0].start),controls:0,disablekb:1,rel:0,modestbranding:1,playsinline:1,fs:0,iv_load_policy:3};
   if(location.origin&&location.origin!=="null") pv.origin=location.origin;
   const f=document.createElement("iframe");
   f.id="yt-"+i; f.title=c.caption; f.allow="autoplay; encrypted-media; picture-in-picture";
@@ -447,14 +481,24 @@ function ytStartTimer(s){
   if(s.timer) return;                              /* satu interval per player */
   s.timer=setInterval(()=>{
     if(!s.ready||!s.want){ytStopTimer(s);return}
-    const t=s.p.getCurrentTime();
-    if(t>=s.c.end-0.2){ytReset(s);return}
-    if(t<s.c.start-0.5){s.p.seekTo(s.c.start,true);return}   /* aman: video sedang berputar */
-    s.bar.style.width=Math.min(100,Math.max(0,(t-s.c.start)/(s.c.end-s.c.start)*100))+"%";
+    const t=s.p.getCurrentTime(), g=segs(s.c), T=segTotal(s.c), last=g[g.length-1];
+    if(t>=last.end-0.2){ytReset(s);return}                   /* segmen terakhir selesai */
+    let done=0;
+    for(const x of g){
+      if(t>=x.start-0.5&&t<x.end-0.2){                        /* di dalam segmen aktif */
+        s.bar.style.width=Math.min(100,Math.max(0,(done+t-x.start)/T*100))+"%";
+        return;
+      }
+      done+=x.end-x.start;
+    }
+    /* di luar semua segmen (celah / ujung segmen / sebelum awal): lompat tanpa pause.
+       Aman karena video sedang berputar (bukan ENDED). */
+    const nx=g.find(x=>x.start>t)||g[0];
+    s.p.seekTo(nx.start,true);
   },200);
 }
 function ytStopTimer(s){if(s.timer){clearInterval(s.timer);s.timer=null}}
-function ytCue(s){s.p.cueVideoById({videoId:s.c.id,startSeconds:s.c.start,endSeconds:s.c.end})}
+function ytCue(s){const g=segs(s.c); s.p.cueVideoById({videoId:s.c.id,startSeconds:g[0].start,endSeconds:g[g.length-1].end})}
 function ytReset(s){                               /* selesai: berhenti di detik awal, tombol ↺ */
   s.want=false; s.done=true; ytStopTimer(s);
   if(s.ready){s.p.pauseVideo(); ytCue(s)}
@@ -497,7 +541,9 @@ function ytFail(s,code){
     if(window.tiktokEmbed&&tiktokEmbed.lib) tiktokEmbed.lib.render(s.box.querySelectorAll(".tiktok-embed"));
   }else{
     s.c=next; s.done=false; s.bar.style.width="0";
-    const o={videoId:next.id,startSeconds:next.start,endSeconds:next.end};
+    s.box.querySelectorAll(".bar .seam").forEach(el=>el.remove());
+    s.box.querySelector(".bar").insertAdjacentHTML("beforeend",seamHTML(next));
+    const g=segs(next), o={videoId:next.id,startSeconds:g[0].start,endSeconds:g[g.length-1].end};
     if(s.want) s.p.loadVideoById(o); else s.p.cueVideoById(o);
   }
   ytCapRefresh(s);
