@@ -291,8 +291,8 @@ const ACCENT={s1:"var(--gold)",s2:"var(--gold)",s3:"var(--gold)",s4:"var(--rose)
 
 let needTikTok=false;
 const YT_CLIPS=[];   /* klip YouTube yang dirender, urut sesuai indeks data-yt */
-const ytState=[];   /* per klip: {i, box, btn, bar, p, ready, done, hold} */
-let ytApiReady=false;
+const YT_PLAYERS=new Map();   /* registry tunggal: indeks klip → player */
+let ytApiLoading=false;
 
 /* satu unit video: YouTube (frame + tombol + progress bar) atau TikTok.
    Iframe YouTube BELUM dibuat di sini; dibuat oleh ytMount() (lazy). */
@@ -371,83 +371,106 @@ if(needTikTok){
 
 /* =========================================================
    KLIP YOUTUBE TERPOTONG (YouTube IFrame Player API)
-   Penonton hanya bisa memutar rentang start–end:
-   kontrol bawaan disembunyikan, diganti tombol ▶ / ❚❚ / ↺.
-   Player dibuat lazy: saat klip pertama kali ditampilkan.
+   - Penonton hanya bisa memutar rentang start–end; kontrol bawaan
+     disembunyikan, diganti tombol ▶ / ❚❚ / ↺.
+   - Batas akhir ditangani manual (TIDAK memakai playerVars.end):
+     posisi >= end-0.2 atau ENDED → pause + cueVideoById (berhenti di start).
+   - Registry tunggal YT_PLAYERS (Map klip → player); iframe_api dimuat sekali.
+   - Kunci play: video hanya boleh berputar jika want=true (penonton menekan ▶).
+   - Satu interval pemantau per player, hanya hidup selama berputar.
    ========================================================= */
+function ytLoadApi(){
+  if(ytApiLoading||(window.YT&&YT.Player)) return;
+  ytApiLoading=true;
+  const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.body.appendChild(s);
+}
 function ytAttach(s){
+  if(s.p) return;
   s.p=new YT.Player("yt-"+s.i,{events:{
-    onReady:()=>{s.ready=true; if(s.hold) s.p.pauseVideo()},
+    onReady:()=>{s.ready=true},
     onStateChange:e=>{
       const S=YT.PlayerState;
       if(e.data===S.PLAYING){
-        if(s.hold){s.p.pauseVideo();return}   /* seekTo bisa memutar sendiri; tahan */
-        ytState.forEach(o=>{if(o&&o!==s&&o.ready&&o.p.getPlayerState()===S.PLAYING)o.p.pauseVideo()});
-        s.done=false; s.box.classList.add("playing"); ytIcon(s,"❚❚","Jeda klip");
+        if(!s.want){s.p.pauseVideo();return}          /* kunci: tidak boleh menyala sendiri */
+        YT_PLAYERS.forEach(o=>{if(o!==s) ytPause(o)}); /* hanya satu yang bersuara */
+        s.done=false; ytStartTimer(s);
+        s.box.classList.add("playing"); ytIcon(s,"❚❚","Jeda klip");
       }else if(e.data===S.ENDED){
-        ytRewind(s);
-      }else if(e.data===S.PAUSED&&!s.done){
-        s.box.classList.remove("playing"); ytIcon(s,"▶","Putar klip");
+        ytReset(s);
+      }else if(e.data===S.PAUSED||e.data===S.CUED){
+        ytStopTimer(s);
+        if(!s.done){s.box.classList.remove("playing"); ytIcon(s,"▶","Putar klip")}
       }
     }
   }});
 }
 function ytMount(i){
-  if(ytState[i]) return;
+  if(YT_PLAYERS.has(i)) return;                    /* player per klip hanya dibuat sekali */
   const c=YT_CLIPS[i], box=document.querySelector(`.vid[data-yt="${i}"]`);
-  /* playerVars ditulis di URL iframe, lalu iframe ini "diambil alih" YT.Player.
-     Iframe dibuat sendiri agar atribut referrerpolicy pasti terpasang (cegah Error 153). */
-  const pv={enablejsapi:1,start:c.start,end:c.end,controls:0,disablekb:1,rel:0,modestbranding:1,playsinline:1,fs:0,iv_load_policy:3};
+  /* iframe dibuat sendiri agar referrerpolicy pasti terpasang (cegah Error 153) */
+  const pv={enablejsapi:1,autoplay:0,start:c.start,controls:0,disablekb:1,rel:0,modestbranding:1,playsinline:1,fs:0,iv_load_policy:3};
   if(location.origin&&location.origin!=="null") pv.origin=location.origin;
   const f=document.createElement("iframe");
   f.id="yt-"+i; f.title=c.caption; f.allow="autoplay; encrypted-media; picture-in-picture";
   f.referrerPolicy="strict-origin-when-cross-origin";
   f.src=`https://www.youtube.com/embed/${c.id}?`+new URLSearchParams(pv);
   box.querySelector(".yt-slot").replaceWith(f);
-  const s={i,box,btn:box.querySelector(".cover"),bar:box.querySelector(".bar i"),ready:false,done:false,hold:false};
-  ytState[i]=s;
-  s.btn.addEventListener("click",()=>ytToggle(s));
-  if(ytApiReady) ytAttach(s);
+  const s={i,c,box,btn:box.querySelector(".cover"),bar:box.querySelector(".bar i"),
+           p:null,ready:false,want:false,done:false,timer:null};
+  YT_PLAYERS.set(i,s);
+  s.btn.addEventListener("click",e=>{e.stopPropagation();ytToggle(s)});
+  if(window.YT&&YT.Player) ytAttach(s); else ytLoadApi();
 }
 function ytIcon(s,icon,label){s.btn.firstChild.textContent=icon;s.btn.setAttribute("aria-label",label)}
-function ytRewind(s){            /* selesai: kembali ke awal potongan, jeda, tombol ↺ */
-  s.hold=true; s.done=true;
-  s.p.seekTo(YT_CLIPS[s.i].start,true); s.p.pauseVideo();
+function ytStartTimer(s){
+  if(s.timer) return;                              /* satu interval per player */
+  s.timer=setInterval(()=>{
+    if(!s.ready||!s.want){ytStopTimer(s);return}
+    const t=s.p.getCurrentTime();
+    if(t>=s.c.end-0.2){ytReset(s);return}
+    if(t<s.c.start-0.5){s.p.seekTo(s.c.start,true);return}   /* aman: video sedang berputar */
+    s.bar.style.width=Math.min(100,Math.max(0,(t-s.c.start)/(s.c.end-s.c.start)*100))+"%";
+  },200);
+}
+function ytStopTimer(s){if(s.timer){clearInterval(s.timer);s.timer=null}}
+function ytCue(s){s.p.cueVideoById({videoId:s.c.id,startSeconds:s.c.start,endSeconds:s.c.end})}
+function ytReset(s){                               /* selesai: berhenti di detik awal, tombol ↺ */
+  s.want=false; s.done=true; ytStopTimer(s);
+  if(s.ready){s.p.pauseVideo(); ytCue(s)}
   s.box.classList.remove("playing");
   s.bar.style.width="100%"; ytIcon(s,"↺","Putar ulang klip");
 }
-function ytPark(i){              /* pindah klip: jeda & kembali ke start, tombol ▶ */
-  const s=ytState[i]; if(!s) return;
-  s.hold=true; s.done=false;
-  if(s.ready){s.p.pauseVideo(); s.p.seekTo(YT_CLIPS[i].start,true); s.p.pauseVideo()}
+function ytPause(s){                               /* jeda biasa (scroll / tab / klip lain) */
+  s.want=false; ytStopTimer(s);
+  if(s.ready){const st=s.p.getPlayerState();
+    if(st===YT.PlayerState.PLAYING||st===YT.PlayerState.BUFFERING) s.p.pauseVideo()}
+  if(!s.done){s.box.classList.remove("playing"); ytIcon(s,"▶","Putar klip")}
+}
+function ytPark(i){                                /* pindah tab carousel: jeda & kembali ke start */
+  const s=YT_PLAYERS.get(i); if(!s) return;
+  s.want=false; s.done=false; ytStopTimer(s);
+  if(s.ready){s.p.pauseVideo(); ytCue(s)}
   s.box.classList.remove("playing");
   s.bar.style.width="0"; ytIcon(s,"▶","Putar klip");
 }
 function ytToggle(s){
   if(!s.ready) return;
-  const c=YT_CLIPS[s.i], st=s.p.getPlayerState();
-  if(st===YT.PlayerState.PLAYING||st===YT.PlayerState.BUFFERING){s.p.pauseVideo();return}
-  s.hold=false;
-  if(s.done){s.done=false; s.p.seekTo(c.start,true); s.bar.style.width="0"}
-  s.p.playVideo();
+  if(s.want){ytPause(s);return}
+  if(s.done){s.done=false; s.bar.style.width="0"}  /* sudah di-cue di start, tinggal putar */
+  s.want=true; s.p.playVideo();
 }
-window.onYouTubeIframeAPIReady=function(){
-  ytApiReady=true;
-  ytState.forEach(s=>{if(s&&!s.p) ytAttach(s)});
-  /* pantau posisi tiap 200 ms */
-  setInterval(()=>ytState.forEach(s=>{
-    if(!s||!s.ready||s.hold) return;
-    const st=s.p.getPlayerState();   /* cek juga saat buffering setelah seek */
-    if(st!==YT.PlayerState.PLAYING&&st!==YT.PlayerState.BUFFERING) return;
-    const c=YT_CLIPS[s.i], t=s.p.getCurrentTime();
-    if(t<c.start-0.5){s.p.seekTo(c.start,true);return}
-    if(t>=c.end){ytRewind(s);return}
-    s.bar.style.width=Math.min(100,Math.max(0,(t-c.start)/(c.end-c.start)*100))+"%";
-  }),200);
-};
-if(YT_CLIPS.length){
-  const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.body.appendChild(s);
-}
+function ytPauseAll(){YT_PLAYERS.forEach(ytPause)}
+window.onYouTubeIframeAPIReady=function(){YT_PLAYERS.forEach(ytAttach)};
+
+/* kuncian scroll: klip terlihat < 50% → jeda; saat kembali terlihat tetap diam */
+const clipIO=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.intersectionRatio<0.5) e.target.querySelectorAll(".vid").forEach(v=>{
+    const s=YT_PLAYERS.get(+v.dataset.yt); if(s) ytPause(s);
+  });
+}),{threshold:[0,0.5]});
+document.querySelectorAll("figure.clip").forEach(f=>clipIO.observe(f));
+/* tab browser disembunyikan → jeda semua */
+document.addEventListener("visibilitychange",()=>{if(document.hidden) ytPauseAll()});
 
 /* bintang di hero */
 const st=document.getElementById("stars");
