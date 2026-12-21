@@ -64,6 +64,15 @@
   .clip .cover{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;background:transparent;border:0;cursor:pointer;padding:0}
   .clip .cover span{width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(15,11,42,.82);border:1px solid var(--gold);color:var(--gold);font-size:26px;line-height:1;transition:opacity .2s}
   .vid.playing .cover span{opacity:0}
+  /* TikTok Player v1: video vertikal 9:16 di tengah area 16:9, sisi kiri-kanan hitam */
+  .clip .ttp .frame{background:#000}
+  .clip .ttp iframe{inset:0 auto;left:50%;width:auto;height:100%;aspect-ratio:9/16;max-width:325px;transform:translateX(-50%)}
+  /* di HP area video dibuat lebih tinggi agar TikTok tidak terlalu kecil;
+     klip YouTube di carousel yang sama dibuat letterbox (tinggi carousel tetap) */
+  @media(max-width:620px){
+    .has-tt .frame{padding-top:125%}
+    .has-tt .vid:not(.ttp) iframe{inset:auto 0;top:50%;height:auto;aspect-ratio:16/9;transform:translateY(-50%)}
+  }
   /* layar sensor: menutup video pada rentang "censor" */
   .clip .censor{position:absolute;inset:0;z-index:1;display:flex;align-items:flex-end;justify-content:center;padding-bottom:18px;background:rgba(15,11,42,.25);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}
   .clip .censor[hidden]{display:none}
@@ -191,7 +200,6 @@
     <div class="sub"><h4>Interpersonal commitment</h4><p>Resmi berpacaran, berciuman, berdansa di planetarium, dan tinggal bersama.</p></div>
     <div class="sub offscreen"><h4>Social bonding</h4><p>Hubungan mereka dibawa ke lingkungan keluarga: lewat telepon, Mia membela Sebastian ketika ibunya menanyakan pekerjaan dan rencana hidupnya.</p><p class="offnote">Adegan ini tidak ditampilkan di trailer.</p></div>
   </div>
-  <div class="note">Benih masalah: setelah mendengar percakapan telepon Mia dengan ibunya, Sebastian bergabung dengan band The Messengers demi penghasilan tetap. Keputusan ini nanti menjauhkannya dari Mia.</div>
 </section>
 
 <section id="s4" data-label="4 · Perusakan">
@@ -261,6 +269,7 @@
     <li>DeVito, J. A. (2022). <em>The Interpersonal Communication Book</em> (16th ed., Global ed.). Pearson.</li>
     <li>Chazelle, D. (Sutradara). (2016). <em>La La Land</em> [Film]. Lionsgate.</li>
     <li>Lionsgate Movies. (2016). <em>La La Land Official Trailer – "Dreamers"</em> [Video]. YouTube.</li>
+    <li>Feeling Cinema [@feelingcinema]. (2024, 26 November). <em>la la land you booked me!</em> [Video]. TikTok. https://www.tiktok.com/@feelingcinema/video/7441619885395823927</li>
     <li id="ref-tiktok"></li>
   </ul>
 </section>
@@ -283,6 +292,8 @@
      diputar berurutan tanpa jeda, menggantikan start/end tunggal.
    - "censor" (opsional, YouTube): rentang detik yang ditutup layar sensor,
        censor:[{start:123, end:126}]   (tambahkan lead:0 agar tidak muncul lebih awal)
+   - type "tiktok-player": {type:"tiktok-player", id:"<ID video TikTok>", caption, tag, source}
+     memakai TikTok Player v1 (iframe), dikendalikan tombol ▶ yang sama.
    - "tag" (opsional): label tambahan di caption, mis. "Pintu EXIT".
    - "exit:true": klip pintu EXIT, tab & keterangannya berwarna --rose.
    - "source": asal klip, tampil kecil di caption
@@ -316,7 +327,14 @@ const CLIPS = {
      caption:"Trailer resmi “Dreamers” 1:40–2:08 — pagi bersama di rumah, berciuman, berdansa di planetarium",
      tag:"Interpersonal commitment", source:"Trailer resmi Lionsgate"}
   ],
-  perusakan: [ /* {type:"tiktok", url:"https://www.tiktok.com/@.../video/...", show:"Interpersonal dissatisfaction", caption:"Pertengkaran makan malam"} */ ],
+  perusakan: [
+    {type:"youtube", id:"DuzuJXdn37U", start:5369, end:5412,
+     caption:"Potongan film 1:29:29–1:30:12",
+     tag:"Intrapersonal dissatisfaction", source:"Potongan film"},
+    {type:"tiktok-player", id:"7441619885395823927",
+     caption:"Klip TikTok — “la la land you booked me!”",
+     tag:"Interpersonal dissatisfaction", source:"TikTok"}
+  ],
   perbaikan: [ /* {type:"tiktok", url:"...", show:"Interpersonal repair", caption:"Sebastian menjemput Mia untuk audisi"} */ ],
   pemutusan: [ /* {type:"tiktok", url:"...", show:"Interpersonal separation", caption:"Obrolan di bangku Griffith Park"},
                 {type:"tiktok", url:"...", show:"Social/public separation", caption:"Epilog lima tahun kemudian"} */ ]
@@ -350,6 +368,16 @@ let needTikTok=false;
 const YT_CLIPS=[];   /* klip YouTube yang dirender, urut sesuai indeks data-yt */
 const YT_PLAYERS=new Map();   /* registry tunggal: indeks klip → player */
 let ytApiLoading=false;
+const TT_CLIPS=[];            /* klip TikTok Player v1, urut sesuai indeks data-tt */
+const TT_PLAYERS=new Map();   /* registry: indeks klip TikTok → player */
+const TT_ORIGIN="https://www.tiktok.com";
+/* pasang / parkir player sesuai jenisnya (YouTube atau TikTok) */
+function vidMount(v){if(v.dataset.yt) ytMount(+v.dataset.yt); else if(v.dataset.tt) ttMount(+v.dataset.tt)}
+function vidPark(v){if(v.dataset.yt) ytPark(+v.dataset.yt); else if(v.dataset.tt) ttPark(+v.dataset.tt)}
+function vidPause(v){
+  if(v.dataset.yt){const s=YT_PLAYERS.get(+v.dataset.yt); if(s) ytPause(s)}
+  else if(v.dataset.tt){const s=TT_PLAYERS.get(+v.dataset.tt); if(s) ttPause(s)}
+}
 
 /* satu unit video: YouTube (frame + tombol + progress bar) atau TikTok.
    Iframe YouTube BELUM dibuat di sini; dibuat oleh ytMount() (lazy). */
@@ -369,6 +397,10 @@ function unitHTML(c){
     return `<div class="vid${c.exit?" exit":""}" data-yt="${i}"><div class="frame"><div class="yt-slot"></div>${c.censor?'<div class="censor sans" hidden><span>Adegan disensor</span></div>':""}<button class="cover" type="button" aria-label="Putar klip"><span>▶</span></button></div><div class="bar"><i></i>${seamHTML(c)}</div></div>`;
   }
   if(c.type==="tiktok"){needTikTok=true; return ttHTML(c.url)}
+  if(c.type==="tiktok-player"){
+    const i=TT_CLIPS.push(c)-1;
+    return `<div class="vid ttp" data-tt="${i}"><div class="frame"><div class="tt-slot"></div><button class="cover" type="button" aria-label="Putar klip"><span>▶</span></button></div><div class="bar"><i></i></div></div>`;
+  }
   return "";
 }
 
@@ -381,13 +413,14 @@ document.querySelectorAll("[data-clip]").forEach(slot=>{
   }
   /* 1 klip: tampil biasa, tanpa tab */
   if(list.length===1){
-    slot.innerHTML=`<figure class="clip${list[0].exit?" exit-on":""}">${unitHTML(list[0])}<figcaption>${capHTML(list[0])}</figcaption></figure>`;
-    const v=slot.querySelector(".vid"); if(v) ytMount(+v.dataset.yt);
+    slot.innerHTML=`<figure class="clip${list[0].exit?" exit-on":""}${list[0].type==="tiktok-player"?" has-tt":""}">${unitHTML(list[0])}<figcaption>${capHTML(list[0])}</figcaption></figure>`;
+    const v=slot.querySelector(".vid"); if(v) vidMount(v);
     return;
   }
   /* >1 klip: carousel menyamping */
   const sec=slot.closest("section"), acc=ACCENT[sec&&sec.id]||"var(--gold)";
-  slot.innerHTML=`<div class="carousel" style="--acc:${acc}">
+  const hasTT=list.some(c=>c.type==="tiktok-player");
+  slot.innerHTML=`<div class="carousel${hasTT?" has-tt":""}" style="--acc:${acc}">
     <div class="cz-tabs sans" role="tablist" aria-label="Pilih klip">${list.map((c,n)=>`<button type="button" role="tab" aria-selected="${n===0}" aria-label="Klip ${n+1}${c.exit?" (Pintu EXIT)":""}"${c.exit?' class="exit"':""}>${n+1}</button>`).join("")}</div>
     <figure class="clip">
       <div class="cz-view">
@@ -405,7 +438,7 @@ document.querySelectorAll("[data-clip]").forEach(slot=>{
   function go(n){
     if(n<0||n>=list.length||n===cur) return;
     if(cur>=0){                                   /* jeda klip lama, kembalikan ke start */
-      const ov=slides[cur].querySelector(".vid"); if(ov) ytPark(+ov.dataset.yt);
+      const ov=slides[cur].querySelector(".vid"); if(ov) vidPark(ov);
     }
     cur=n;
     track.style.transform=`translateX(${-100*n}%)`;
@@ -415,7 +448,7 @@ document.querySelectorAll("[data-clip]").forEach(slot=>{
     fig.classList.toggle("exit-on",!!list[n].exit);              /* warna --rose hanya saat klip EXIT aktif */
     notes.forEach(el=>el.classList.toggle("lit",!!list[n].exit)); /* sorot catatan Pintu EXIT */
     prev.disabled=n===0; next.disabled=n===list.length-1;
-    const nv=slides[n].querySelector(".vid"); if(nv) ytMount(+nv.dataset.yt);   /* lazy, tanpa autoplay */
+    const nv=slides[n].querySelector(".vid"); if(nv) vidMount(nv);   /* lazy, tanpa autoplay */
   }
   tabs.forEach((t,k)=>t.addEventListener("click",()=>go(k)));
   prev.addEventListener("click",()=>go(cur-1));
@@ -457,7 +490,7 @@ function ytAttach(s){
       const S=YT.PlayerState;
       if(e.data===S.PLAYING){
         if(!s.want){s.p.pauseVideo();return}          /* kunci: tidak boleh menyala sendiri */
-        YT_PLAYERS.forEach(o=>{if(o!==s) ytPause(o)}); /* hanya satu yang bersuara */
+        pauseOthers(s);                                /* hanya satu yang bersuara (YouTube & TikTok) */
         s.done=false; ytStartTimer(s);
         s.box.classList.add("playing"); ytIcon(s,"❚❚","Jeda klip");
       }else if(e.data===S.ENDED){
@@ -575,14 +608,83 @@ function ytCapRefresh(s){                          /* perbarui caption jika klip
   const slide=s.box.closest(".slide"); if(slide&&slide.hasAttribute("inert")) return;
   const cap=s.box.closest("figure").querySelector("figcaption"); if(cap) cap.innerHTML=capHTML(s.clip);
 }
-function ytPauseAll(){YT_PLAYERS.forEach(ytPause)}
+function pauseOthers(s){
+  YT_PLAYERS.forEach(o=>{if(o!==s) ytPause(o)});
+  TT_PLAYERS.forEach(o=>{if(o!==s) ttPause(o)});
+}
+function ytPauseAll(){YT_PLAYERS.forEach(ytPause); TT_PLAYERS.forEach(ttPause)}
+
+/* =========================================================
+   KLIP TIKTOK (TikTok Player v1, kendali lewat postMessage)
+   Kuncian sama dengan YouTube: tidak autoplay (want), satu video
+   berputar, jeda saat scroll / tab disembunyikan / pindah tab carousel.
+   ========================================================= */
+function ttMount(i){
+  if(TT_PLAYERS.has(i)) return;
+  const c=TT_CLIPS[i], box=document.querySelector(`.vid[data-tt="${i}"]`);
+  const q=new URLSearchParams({autoplay:0,loop:0,rel:0,music_info:0,description:0,controls:1});
+  const f=document.createElement("iframe");
+  f.title=c.caption||"Klip TikTok"; f.allow="encrypted-media; fullscreen; picture-in-picture";
+  f.src=`${TT_ORIGIN}/player/v1/${c.id}?${q}`;
+  box.querySelector(".tt-slot").replaceWith(f);
+  const s={i,c,box,f,btn:box.querySelector(".cover"),bar:box.querySelector(".bar i"),ready:false,want:false,done:false};
+  TT_PLAYERS.set(i,s);
+  s.btn.addEventListener("click",e=>{e.stopPropagation();ttToggle(s)});
+  /* cadangan bila event onPlayerReady tidak terkirim */
+  f.addEventListener("load",()=>setTimeout(()=>{s.ready=true},1500));
+}
+function ttSend(s,type,value){
+  if(!s.f.contentWindow) return;
+  const m={type,"x-tiktok-player":true}; if(value!==undefined) m.value=value;
+  s.f.contentWindow.postMessage(m,TT_ORIGIN);
+}
+function ttToggle(s){
+  if(!s.ready) return;
+  if(s.want){ttPause(s);return}
+  if(s.done){s.done=false; s.bar.style.width="0"}
+  s.want=true; ttSend(s,"play");
+}
+function ttPause(s){
+  s.want=false; ttSend(s,"pause");
+  if(!s.done){s.box.classList.remove("playing"); ytIcon(s,"▶","Putar klip")}
+}
+function ttPark(i){                                /* pindah tab carousel: jeda & kembali ke awal */
+  const s=TT_PLAYERS.get(i); if(!s) return;
+  s.want=false; s.done=false; ttSend(s,"pause"); ttSend(s,"seekTo",0);
+  s.box.classList.remove("playing"); s.bar.style.width="0"; ytIcon(s,"▶","Putar klip");
+}
+function ttReset(s){                               /* selesai: jeda, kembali ke 0, tombol ↺ */
+  s.want=false; s.done=true; ttSend(s,"pause"); ttSend(s,"seekTo",0);
+  s.box.classList.remove("playing"); s.bar.style.width="100%"; ytIcon(s,"↺","Putar ulang klip");
+}
+window.addEventListener("message",e=>{
+  if(e.origin!==TT_ORIGIN) return;
+  let d=e.data; if(typeof d==="string"){try{d=JSON.parse(d)}catch(_){return}}
+  if(!d||!d["x-tiktok-player"]) return;
+  let s=null; TT_PLAYERS.forEach(o=>{if(o.f.contentWindow===e.source) s=o});
+  if(!s) return;
+  if(d.type==="onPlayerReady"){s.ready=true}
+  else if(d.type==="onPlayerError"){ttPause(s)}    /* mis. video dihapus / dibatasi: kembali ke ▶ */
+  else if(d.type==="onStateChange"){
+    if(d.value===1){                               /* playing */
+      if(!s.want){ttSend(s,"pause");return}        /* kunci: tidak boleh menyala sendiri */
+      pauseOthers(s); s.done=false;
+      s.box.classList.add("playing"); ytIcon(s,"❚❚","Jeda klip");
+    }else if(d.value===0){ if(!s.done) ttReset(s) }  /* ended */
+    else if(d.value===2&&!s.done){s.box.classList.remove("playing"); ytIcon(s,"▶","Putar klip")}
+  }else if(d.type==="onCurrentTime"&&d.value&&s.want){
+    const t=+d.value.currentTime, T=+d.value.duration;
+    if(T>0){
+      s.bar.style.width=Math.min(100,t/T*100)+"%";
+      if(t>=T-0.25) ttReset(s);                    /* cadangan bila state ended tidak terkirim */
+    }
+  }
+});
 window.onYouTubeIframeAPIReady=function(){YT_PLAYERS.forEach(ytAttach)};
 
 /* kuncian scroll: klip terlihat < 50% → jeda; saat kembali terlihat tetap diam */
 const clipIO=new IntersectionObserver(es=>es.forEach(e=>{
-  if(e.intersectionRatio<0.5) e.target.querySelectorAll(".vid").forEach(v=>{
-    const s=YT_PLAYERS.get(+v.dataset.yt); if(s) ytPause(s);
-  });
+  if(e.intersectionRatio<0.5) e.target.querySelectorAll(".vid").forEach(vidPause);
 }),{threshold:[0,0.5]});
 document.querySelectorAll("figure.clip").forEach(f=>clipIO.observe(f));
 /* tab browser disembunyikan → jeda semua */
