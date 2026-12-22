@@ -130,19 +130,18 @@
   .steps-head .score{font-size:13px;letter-spacing:.08em;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:2px 12px}
   ol.steps{list-style:none;margin:0;padding:0;counter-reset:st}
   .steps-head p,ol.steps p{text-align:left}
-  ol.steps li{counter-increment:st;position:relative;display:grid;grid-template-columns:38px 1fr;gap:0 14px;padding:0 0 18px}
-  ol.steps li::after{content:"";position:absolute;left:18px;top:38px;bottom:0;width:2px;background:var(--line)}
+  ol.steps li{counter-increment:st;position:relative;display:grid;grid-template-columns:38px 1fr;gap:0 14px;padding:0 0 28px}
+  ol.steps li::after{content:"";position:absolute;left:18px;top:38px;bottom:10px;width:2px;background:var(--line)}
   ol.steps li:last-child{padding-bottom:0}
   ol.steps li:last-child::after{display:none}
   ol.steps .mk{grid-row:span 2;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
     background:var(--accent);color:var(--night);font-size:17px;font-weight:600}
-  ol.steps .st{font-size:15px;font-weight:600;color:var(--ink);padding-top:7px}
+  ol.steps .st{font-size:15.5px;font-weight:700;color:var(--ink);padding-top:7px}
   ol.steps .st::before{content:counter(st,decimal-leading-zero);margin-right:10px;font-size:14px;letter-spacing:.1em;color:var(--accent);font-weight:600}
-  ol.steps .ds{margin:2px 0 0;font-size:14px;line-height:1.65;color:var(--muted)}
-  ol.steps li.miss .mk{background:transparent;border:2px solid var(--rose);color:var(--rose)}
-  ol.steps li.miss .st{color:var(--rose)}
-  ol.steps li.miss .st::before{color:var(--rose)}
-  ol.steps li.miss .ds{background:rgba(232,106,138,.1);border-left:3px solid var(--rose);padding:8px 12px;border-radius:0 8px 8px 0;margin-top:6px;color:var(--ink)}
+  ol.steps .ds{margin:6px 0 0;font-size:14.5px;line-height:1.7;color:var(--ink)}
+  /* langkah yang tidak terpenuhi: seluruhnya --muted dan miring */
+  ol.steps li.miss .mk{background:transparent;border:2px solid var(--muted);color:var(--muted)}
+  ol.steps li.miss .st,ol.steps li.miss .st::before,ol.steps li.miss .ds{color:var(--muted);font-style:italic}
 
   blockquote.q{font-size:clamp(22px,3.2vw,30px);text-align:center;font-style:italic;color:var(--gold);margin:30px auto;max-width:640px}
   .refs li{margin:8px 0 8px 18px;font-size:14px;color:var(--muted)}
@@ -240,12 +239,12 @@
   </div>
   <div class="steps-head sans"><p>Dinilai dengan langkah perbaikan DeVito (2022):</p><span class="score">5 dari 6 langkah</span></div>
   <ol class="steps sans">
-    <li><span class="mk" aria-label="Terpenuhi">✔</span><div class="st"><em>Recognize the problem</em></div><p class="ds">Sebastian datang jauh-jauh ke Boulder untuk menemui Mia.</p></li>
-    <li><span class="mk" aria-label="Terpenuhi">✔</span><div class="st"><em>Engage in productive communication</em></div><p class="ds">Mereka membicarakan ketakutan Mia secara langsung, tanpa saling menyalahkan.</p></li>
-    <li><span class="mk" aria-label="Terpenuhi">✔</span><div class="st"><em>Propose possible solutions</em></div><p class="ds">Sebastian mengajak Mia tetap datang ke audisi.</p></li>
-    <li><span class="mk" aria-label="Terpenuhi">✔</span><div class="st"><em>Affirm each other</em></div><p class="ds">Sebastian meyakinkan Mia untuk tidak menyerah.</p></li>
-    <li class="miss"><span class="mk" aria-label="Tidak terpenuhi">✘</span><div class="st"><em>Integrate solutions into everyday behavior</em></div><p class="ds">Tidak terlihat; perbaikan mereka tidak berlanjut menjadi kebiasaan baru.</p></li>
-    <li><span class="mk" aria-label="Terpenuhi">✔</span><div class="st"><em>Risk giving without promise of reciprocity</em></div><p class="ds">Sebastian mengantar dan mendukung Mia tanpa meminta apa pun untuk dirinya.</p></li>
+    <li><span class="mk" aria-label="Terpenuhi">✔</span><div class="st">Recognize the Problem</div><p class="ds">Sebastian menyadari Mia mulai kehilangan kepercayaan diri dan menyerah pada impiannya setelah pertunjukan teaternya gagal. Ia kemudian menyusul Mia ke rumah orang tuanya untuk menyampaikan kabar audisi.</p></li>
+    <li><span class="mk" aria-label="Terpenuhi">✔</span><div class="st">Engage in Productive Communication</div><p class="ds">Mereka membicarakan ketakutan Mia secara terbuka, terutama keraguannya terhadap kemampuan diri setelah berkali-kali gagal dalam audisi.</p></li>
+    <li><span class="mk" aria-label="Terpenuhi">✔</span><div class="st">Propose Possible Solutions</div><p class="ds">Sebastian mendorong Mia untuk kembali mengikuti audisi dan menawarkan untuk menjemput serta mengantarnya keesokan harinya.</p></li>
+    <li><span class="mk" aria-label="Terpenuhi">✔</span><div class="st">Affirm Each Other</div><p class="ds">Sebastian meyakinkan Mia bahwa ia memiliki kemampuan dan tidak seharusnya menyerah pada impiannya menjadi aktris.</p></li>
+    <li class="miss"><span class="mk" aria-label="Tidak terpenuhi">✘</span><div class="st">Integrate Solutions into Everyday Behavior</div><p class="ds">Solusi untuk mengikuti audisi memang dilaksanakan, tetapi tidak berkembang menjadi kebiasaan baru untuk mempertahankan hubungan mereka. Keduanya tetap harus menghadapi perbedaan arah karier dan masa depan.</p></li>
+    <li><span class="mk" aria-label="Terpenuhi">✔</span><div class="st">Risk Giving Without Promise of Reciprocity</div><p class="ds">Sebastian tetap mendukung Mia mengejar impiannya, meskipun ia menyadari keberhasilan Mia dapat membawanya ke Paris dan membuat mereka berpisah.</p></li>
   </ol>
 </section>
 
