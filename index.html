@@ -430,7 +430,7 @@ const CLIPS = {
   ]
 };
 function tag(c){
-  return (c.show?`<span class="tag">Terlihat: ${esc(c.show)}</span>`:"")+(c.tag?`<span class="tag">${esc(c.tag)}</span>`:"");
+  return (c.show?`<span class="tag">${esc(c.show)}</span>`:"")+(c.tag?`<span class="tag">${esc(c.tag)}</span>`:"");
 }
 /* segmen klip YouTube: "segments" atau start/end tunggal (= 1 segmen) */
 function segs(a){return a.segments&&a.segments.length?a.segments:[{start:a.start,end:a.end}]}
