@@ -109,6 +109,13 @@
   .vid.exit .bar i{background:var(--rose)}
   .clip.exit-on figcaption,.clip.exit-on figcaption b{color:var(--rose)}
   .clip.exit-on figcaption .tag{color:var(--rose);border-color:var(--rose)}
+  /* klip penutup (ending:true): tab, keterangan, tombol & progress bar memakai --muted */
+  .cz-tabs button.ending{border-style:dashed;border-color:var(--muted);color:var(--muted)}
+  .cz-tabs button.ending[aria-selected="true"]{background:var(--muted);border-color:transparent;color:var(--night)}
+  .vid.ending .bar i{background:var(--muted)}
+  .vid.ending .cover span{border-color:var(--muted);color:var(--muted)}
+  .clip.ending-on figcaption,.clip.ending-on figcaption b{color:var(--muted)}
+  .clip.ending-on figcaption .tag{color:var(--muted);border-color:var(--muted)}
   .clip figcaption .tag{display:table;margin:6px 0 0;padding:1px 9px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);font-size:11.5px}
   .placeholder{padding:40px 22px;text-align:center;color:var(--muted);font-size:14px;border:2px dashed var(--line);border-radius:14px;margin:26px 0}
   .placeholder code{color:var(--accent)}
@@ -254,10 +261,10 @@
   <div class="en">Dissolution</div>
   <div data-clip="pemutusan"></div>
   <div class="subs">
-    <div class="sub"><h4>Interpersonal separation</h4><p>Di bangku Griffith Park, mereka membicarakan masa depan. Mia akan berangkat untuk syuting, Sebastian ingin membuka klubnya, dan mereka memilih mengejar mimpi masing-masing. Keduanya berkata akan selalu saling mencintai, lalu berpisah baik-baik.</p></div>
-    <div class="sub"><h4>Social/public separation</h4><p>Lima tahun kemudian perpisahan itu sudah tampak di depan umum. Mia menikah dengan pria lain dan punya anak, sedangkan Sebastian memiliki klub jazz sendiri.</p></div>
+    <div class="sub"><h4>Interpersonal separation</h4><p>Di Griffith Park, tempat mereka dulu menari, Mia dan Sebastian bicara tentang masa depan. Mereka sepakat mengejar mimpi masing-masing, meski itu berarti harus berpisah.</p></div>
+    <div class="sub"><h4>Social/public separation</h4><p>Lima tahun kemudian, Mia sudah menjadi aktris dan pulang bersama suami serta anaknya. Perpisahan mereka kini final dan terlihat oleh lingkungan sekitar.</p></div>
   </div>
-  <p>Ketika Mia dan suaminya kebetulan masuk ke klub Sebastian, mereka saling bertatapan dan tersenyum tanpa bicara. Perpisahannya <strong>damai, tanpa permusuhan</strong>.</p>
+  <p>Ketika Mia tanpa sengaja masuk ke klub jazz milik Sebastian, mereka saling menatap dan tersenyum. Tidak ada kemarahan, hanya saling menghargai. Perpisahan mereka berakhir dengan damai.</p>
   <div class="note"><em>Relationship culture</em>: setiap hubungan meninggalkan idiom dan ritualnya sendiri. Nama dan logo klub "Seb's" adalah usulan Mia, dan saat melihat Mia di klubnya, Sebastian memainkan lagu yang dulu mempertemukan mereka. Hubungannya sudah berakhir, tetapi budaya hubungan itu masih tersisa sebagai pesan nonverbal.</div>
 </section>
 
@@ -304,6 +311,7 @@
        censor:[{start:123, end:126}]   (tambahkan lead:0 agar tidak muncul lebih awal)
    - "tag" (opsional): label tambahan di caption, mis. "Pintu EXIT".
    - "exit:true": klip pintu EXIT, tab & keterangannya berwarna --rose.
+   - "ending:true": klip penutup, tab (garis putus-putus) & keterangannya berwarna --muted.
    - "source": asal klip, tampil kecil di caption
      ("Trailer resmi Lionsgate" / "Klip resmi Lionsgate" / "Potongan film").
    - "backup" (opsional): sumber cadangan dengan format sama, dicoba
@@ -354,8 +362,17 @@ const CLIPS = {
      caption:"Potongan film 1:35:47–1:36:17 — Mia dan Sebastian berangkat bersama ke audisi",
      tag:"Interpersonal repair", source:"Potongan film"}
   ],
-  pemutusan: [ /* {type:"youtube", id:"...", start:0, end:0, show:"Interpersonal separation", caption:"Obrolan di bangku Griffith Park"},
-                {type:"youtube", id:"...", start:0, end:0, show:"Social/public separation", caption:"Epilog lima tahun kemudian"} */ ]
+  pemutusan: [
+    {type:"youtube", id:"DuzuJXdn37U", start:6163, end:6192,
+     caption:"Potongan film 1:42:43–1:43:12 — di Griffith Park, Mia dan Sebastian sepakat mengejar mimpi masing-masing",
+     tag:"Interpersonal separation", source:"Potongan film"},
+    {type:"youtube", id:"DuzuJXdn37U", start:6388, end:6405,
+     caption:"Potongan film 1:46:28–1:46:45 — lima tahun kemudian, Mia pulang bersama suami dan anaknya",
+     tag:"Social/public separation", source:"Potongan film"},
+    {type:"youtube", id:"DuzuJXdn37U", start:7142, end:7192,
+     caption:"Potongan film 1:59:02–1:59:52 — tatapan dan senyum terakhir di klub jazz Sebastian",
+     tag:"Ending", source:"Potongan film", ending:true}
+  ]
 };
 function tag(c){
   return (c.show?`<span class="tag">Terlihat: ${esc(c.show)}</span>`:"")+(c.tag?`<span class="tag">${esc(c.tag)}</span>`:"");
@@ -380,7 +397,7 @@ function capHTML(c){
 
 /* warna aksen tab per tahap (ikut urutan timeline) */
 const ACCENT={s1:"var(--gold)",s2:"var(--gold)",s3:"var(--gold)",s4:"var(--rose)",
-  s5:"var(--gold)",s6:"var(--muted)"};
+  s5:"var(--gold)",s6:"var(--gold)"};
 
 const YT_CLIPS=[];   /* klip YouTube yang dirender, urut sesuai indeks data-yt */
 const YT_PLAYERS=new Map();   /* registry tunggal: indeks klip → player */
@@ -391,7 +408,7 @@ let ytApiLoading=false;
 function unitHTML(c){
   if(c.type==="youtube"){
     const i=YT_CLIPS.push(c)-1;
-    return `<div class="vid${c.exit?" exit":""}" data-yt="${i}"><div class="frame"><div class="yt-slot"></div>${c.censor?'<div class="censor sans" hidden><span>Adegan disensor</span></div>':""}<button class="cover" type="button" aria-label="Putar klip"><span>▶</span></button></div><div class="bar"><i></i>${seamHTML(c)}</div></div>`;
+    return `<div class="vid${c.exit?" exit":""}${c.ending?" ending":""}" data-yt="${i}"><div class="frame"><div class="yt-slot"></div>${c.censor?'<div class="censor sans" hidden><span>Adegan disensor</span></div>':""}<button class="cover" type="button" aria-label="Putar klip"><span>▶</span></button></div><div class="bar"><i></i>${seamHTML(c)}</div></div>`;
   }
   return "";
 }
@@ -405,14 +422,14 @@ document.querySelectorAll("[data-clip]").forEach(slot=>{
   }
   /* 1 klip: tampil biasa, tanpa tab */
   if(list.length===1){
-    slot.innerHTML=`<figure class="clip${list[0].exit?" exit-on":""}">${unitHTML(list[0])}<figcaption>${capHTML(list[0])}</figcaption></figure>`;
+    slot.innerHTML=`<figure class="clip${list[0].exit?" exit-on":""}${list[0].ending?" ending-on":""}">${unitHTML(list[0])}<figcaption>${capHTML(list[0])}</figcaption></figure>`;
     const v=slot.querySelector(".vid"); if(v) ytMount(+v.dataset.yt);
     return;
   }
   /* >1 klip: carousel menyamping */
   const sec=slot.closest("section"), acc=ACCENT[sec&&sec.id]||"var(--gold)";
   slot.innerHTML=`<div class="carousel" style="--acc:${acc}">
-    <div class="cz-tabs sans" role="tablist" aria-label="Pilih klip">${list.map((c,n)=>`<button type="button" role="tab" aria-selected="${n===0}" aria-label="Klip ${n+1}${c.exit?" (Pintu EXIT)":""}"${c.exit?' class="exit"':""}>${n+1}</button>`).join("")}</div>
+    <div class="cz-tabs sans" role="tablist" aria-label="Pilih klip">${list.map((c,n)=>`<button type="button" role="tab" aria-selected="${n===0}" aria-label="Klip ${n+1}${c.exit?" (Pintu EXIT)":""}${c.ending?" (Ending)":""}"${c.exit?' class="exit"':c.ending?' class="ending"':""}>${n+1}</button>`).join("")}</div>
     <figure class="clip">
       <div class="cz-view">
         <div class="cz-track">${list.map(c=>`<div class="slide">${unitHTML(c)}</div>`).join("")}</div>
@@ -437,6 +454,7 @@ document.querySelectorAll("[data-clip]").forEach(slot=>{
     slides.forEach((s,k)=>s.toggleAttribute("inert",k!==n));
     cap.innerHTML=capHTML(list[n]);
     fig.classList.toggle("exit-on",!!list[n].exit);              /* warna --rose hanya saat klip EXIT aktif */
+    fig.classList.toggle("ending-on",!!list[n].ending);          /* warna --muted hanya saat klip penutup aktif */
     prev.disabled=n===0; next.disabled=n===list.length-1;
     const nv=slides[n].querySelector(".vid"); if(nv) ytMount(+nv.dataset.yt);   /* lazy, tanpa autoplay */
   }
