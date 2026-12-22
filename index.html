@@ -11,7 +11,7 @@
   :root{
     --night:#0f0b2a; --night2:#1b1446; --ink:#f4f1ff; --muted:#b9b2dd;
     --gold:#f5c542; --rose:#e86a8a; --line:rgba(255,255,255,.12);
-    --accent:var(--gold);   /* warna aksen per section; #s4 memakai --rose */
+    --accent:var(--gold);   /* warna aksen per section; #s4 & #s6 memakai --rose */
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
@@ -22,7 +22,7 @@
   nav.rail{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:10;display:flex;flex-direction:column;gap:10px}
   nav.rail a{width:12px;height:12px;border-radius:50%;border:2px solid var(--muted);display:block;position:relative}
   nav.rail a.on{background:var(--gold);border-color:var(--gold)}
-  nav.rail a[href="#s4"].on{background:var(--rose);border-color:var(--rose)}
+  nav.rail a[href="#s4"].on,nav.rail a[href="#s6"].on{background:var(--rose);border-color:var(--rose)}
   nav.rail a span{position:absolute;right:20px;top:-5px;white-space:nowrap;font-size:12px;color:var(--muted);opacity:0;transition:.2s;font-family:"Poppins",system-ui,sans-serif}
   nav.rail a:hover span{opacity:1}
 
@@ -46,14 +46,14 @@
   main{max-width:860px;margin:0 auto;padding:0 22px}
   section{padding:90px 0;border-bottom:1px solid var(--line)}
   .num{font-size:13px;letter-spacing:.25em;text-transform:uppercase;color:var(--accent)}
-  /* tema khusus Tahap 4 (Perusakan): seluruh aksen rose, latar gradasi tipis */
-  #s4{--accent:var(--rose);position:relative;border-bottom-color:color-mix(in srgb,var(--rose) 35%,transparent)}
-  #s4::before{content:"";position:absolute;inset:0 calc(50% - 50vw);z-index:-1;pointer-events:none;
+  /* tema khusus Tahap 4 (Perusakan) & 6 (Pemutusan): seluruh aksen rose, latar gradasi tipis */
+  #s4,#s6{--accent:var(--rose);position:relative;border-bottom-color:color-mix(in srgb,var(--rose) 35%,transparent)}
+  #s4::before,#s6::before{content:"";position:absolute;inset:0 calc(50% - 50vw);z-index:-1;pointer-events:none;
     background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--rose) 6%,transparent) 50%,transparent)}
-  #s4 strong{color:var(--accent)}
-  #s4 .cz-tabs button{border-color:var(--accent);color:var(--accent)}
-  #s4 .cz-tabs button[aria-selected="true"]{border-color:transparent;color:var(--night)}
-  #s4 .clip .bar .seam{background:color-mix(in srgb,var(--accent) 80%,white)}
+  #s4 strong,#s6 strong{color:var(--accent)}
+  #s4 .cz-tabs button:not(.ending),#s6 .cz-tabs button:not(.ending){border-color:var(--accent);color:var(--accent)}
+  #s4 .cz-tabs button[aria-selected="true"],#s6 .cz-tabs button[aria-selected="true"]{border-color:transparent;color:var(--night)}
+  #s4 .clip .bar .seam,#s6 .clip .bar .seam{background:color-mix(in srgb,var(--accent) 80%,white)}
   h2{font-size:clamp(28px,4.5vw,42px);font-weight:400;margin:6px 0 4px}
   .en{color:var(--muted);font-style:italic;margin-bottom:22px}
   p{margin:12px 0}
@@ -397,7 +397,7 @@ function capHTML(c){
 
 /* warna aksen tab per tahap (ikut urutan timeline) */
 const ACCENT={s1:"var(--gold)",s2:"var(--gold)",s3:"var(--gold)",s4:"var(--rose)",
-  s5:"var(--gold)",s6:"var(--gold)"};
+  s5:"var(--gold)",s6:"var(--rose)"};
 
 const YT_CLIPS=[];   /* klip YouTube yang dirender, urut sesuai indeks data-yt */
 const YT_PLAYERS=new Map();   /* registry tunggal: indeks klip → player */
