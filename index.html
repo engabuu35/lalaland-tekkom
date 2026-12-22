@@ -161,7 +161,7 @@
 
 <header>
   <div class="stars" id="stars"></div>
-  <div class="kicker sans">Teknik Komunikasi</div>
+  <div class="kicker sans">La La Land (2016)</div>
   <h1>Six Stages of Love: <br>Perjalanan Cinta Mia dan Sebastian</h1>
   <p><b>La La Land (2016)</b> merupakan film asal Amerika Serikat yang disutradarai dan ditulis oleh Damien Chazelle. 
     Film ini dibintangi oleh Ryan Gosling sebagai Sebastian Wilder dan Emma Stone sebagai Mia Dolan, serta didukung oleh John Legend, Rosemarie DeWitt, dan J.K. Simmons. 
@@ -626,9 +626,18 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden) ytPauseAll
 const st=document.getElementById("stars");
 for(let i=0;i<80;i++){const e=document.createElement("i");e.style.left=Math.random()*100+"%";e.style.top=Math.random()*80+"%";e.style.animationDelay=Math.random()*3+"s";st.appendChild(e)}
 
+/* refresh selalu mulai dari atas: matikan pemulihan posisi scroll browser
+   dan buang #tahap lama di URL */
+if("scrollRestoration" in history) history.scrollRestoration="manual";
+if(location.hash) history.replaceState(null,"",location.pathname+location.search);
+window.scrollTo(0,0);
+
 /* navigasi titik di kanan */
 const rail=document.getElementById("rail"), secs=[...document.querySelectorAll("section[data-label]")];
-secs.forEach(s=>{const a=document.createElement("a");a.href="#"+s.id;a.innerHTML=`<span>${s.dataset.label}</span>`;rail.appendChild(a)});
+secs.forEach(s=>{const a=document.createElement("a");a.href="#"+s.id;a.innerHTML=`<span>${s.dataset.label}</span>`;
+  /* gulir tanpa menambah #s… di URL, agar refresh tidak melompat ke tahap itu */
+  a.addEventListener("click",e=>{e.preventDefault();s.scrollIntoView({behavior:"smooth"})});
+  rail.appendChild(a)});
 const dots=[...rail.children];
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){dots.forEach(d=>d.classList.remove("on"));dots[secs.indexOf(e.target)].classList.add("on")}}),{rootMargin:"-45% 0px -50% 0px"});
 secs.forEach(s=>io.observe(s));
