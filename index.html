@@ -35,6 +35,11 @@
   .stars{position:absolute;inset:0;pointer-events:none}
   .stars i{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;opacity:.7;animation:tw 3s infinite alternate}
   @keyframes tw{to{opacity:.15}}
+  /* langit berbintang tetap di belakang seluruh halaman (hero menutupinya dengan latarnya sendiri) */
+  .sky{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+  .sky i{position:absolute;border-radius:50%;background:#fff;opacity:var(--o,.5);animation:tw2 var(--d,4s) ease-in-out infinite alternate}
+  @keyframes tw2{to{opacity:.08}}
+  @media(prefers-reduced-motion:reduce){.sky i,.stars i{animation:none}}
   header .kicker{letter-spacing:.3em;text-transform:uppercase;font-size:13px;color:var(--gold)}
   header h1{font-size:clamp(28px,4.5vw,50px);font-weight:600;margin:14px 0 10px;line-height:1.15}
   section p{text-align:justify;hyphens:auto}
@@ -157,6 +162,7 @@
 </head>
 <body>
 
+<div class="sky" id="sky" aria-hidden="true"></div>
 <nav class="rail sans" id="rail"></nav>
 
 <header>
@@ -618,6 +624,13 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden) ytPauseAll
 /* bintang di hero */
 const st=document.getElementById("stars");
 for(let i=0;i<80;i++){const e=document.createElement("i");e.style.left=Math.random()*100+"%";e.style.top=Math.random()*80+"%";e.style.animationDelay=Math.random()*3+"s";st.appendChild(e)}
+/* bintang di latar bagian lain: kecil, redup, berkelip pelan */
+const sky=document.getElementById("sky");
+for(let i=0;i<110;i++){
+  const e=document.createElement("i"), z=Math.random()<.85?1:2;
+  e.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${z}px;height:${z}px;--o:${(.25+Math.random()*.45).toFixed(2)};--d:${(2.5+Math.random()*4).toFixed(1)}s;animation-delay:${(-Math.random()*6).toFixed(1)}s`;
+  sky.appendChild(e);
+}
 
 /* refresh selalu mulai dari atas: matikan pemulihan posisi scroll browser
    dan buang #tahap lama di URL */
