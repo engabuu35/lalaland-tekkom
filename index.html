@@ -158,6 +158,62 @@
 
   blockquote.q{font-size:clamp(22px,3.2vw,30px);text-align:center;font-style:italic;color:var(--gold);margin:30px auto;max-width:640px}
   footer{text-align:center;padding:50px 20px;color:var(--muted);font-size:13px}
+
+  /* =========================================================
+     VERSI CETAK / PDF (npm run pdf). Tampilan layar tidak berubah.
+     ========================================================= */
+  .print-only{display:none}
+  /* kartu klip statis (hanya dicetak) */
+  .pclips{margin:22px 0}
+  .pclip{display:grid;grid-template-columns:60% 1fr;gap:14px;align-items:start;margin:0 0 12px;padding:12px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;background:rgba(255,255,255,.04)}
+  .pclip img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#000}
+  .pclip .pn{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+  .pclip .tag{display:table;margin:6px 0 0;padding:1px 9px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);font-size:11px}
+  .pclip .cap{margin:8px 0 4px;font-size:12.5px;line-height:1.5;color:var(--ink);text-align:left}
+  .pclip .meta2{font-size:11px;color:var(--muted)}
+  .pclip .lnk{display:block;margin-top:6px;font-size:10.5px;line-height:1.45;color:var(--accent);word-break:break-all;text-decoration:none}
+  .pclip.exit{--accent:var(--rose)}
+  .pclip.ending{--accent:var(--muted);border-left-style:dashed}
+  /* margin halaman 0 agar latar gelap penuh sampai tepi kertas; jarak 14 mm
+     dibuat dengan padding yang diulang di setiap halaman (box-decoration-break) */
+  @page{size:A4 portrait;margin:0}
+  @media print{
+    html,body{background:var(--night)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    *,*::before,*::after{animation:none!important;transition:none!important}
+    html{scroll-behavior:auto}
+    /* elemen interaktif & dekorasi animasi disembunyikan */
+    nav.rail,.sky,.stars,.scroll,[data-clip]{display:none!important}
+    .print-only{display:block}
+    /* sampul: hero setinggi satu halaman */
+    header{min-height:0;height:296mm;padding:14mm;text-shadow:none;break-after:page;page-break-after:always;
+      background:linear-gradient(180deg,rgba(15,11,42,.62),rgba(15,11,42,.5) 45%,rgba(15,11,42,.7) 75%,var(--night)),url("img/hero.jpg") 82% center/cover no-repeat,var(--night)}
+    header h1{font-size:34px}
+    main{max-width:none;padding:0}
+    section{padding:14mm;border-bottom:0;break-before:page;page-break-before:always;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+    #s4::before,#s6::before{inset:0}
+    h2{font-size:27px;margin:2px 0;break-after:avoid}
+    .num,.en{break-after:avoid}
+    .lead{font-size:16px}
+    #akhir .lead{font-size:15px}
+    p{font-size:14px}
+    .sub,.pclip,.note,.timeline,ol.steps li,.steps-head,blockquote.q{break-inside:avoid;page-break-inside:avoid}
+    .steps-head{break-after:avoid}
+    ol.steps{break-inside:avoid}
+    ol.steps li{padding-bottom:18px}
+    blockquote.q{font-size:22px}
+    footer{padding:0 14mm 14mm}
+    a{color:inherit}
+    /* lebih rapat agar satu tahap tidak meluber ke halaman nyaris kosong */
+    .en{margin-bottom:12px}
+    .pclips{margin:8px 0}
+    .pclip{margin-bottom:8px;padding:8px 10px}
+    .subs{margin:12px 0;gap:10px}
+    .sub{padding:11px 14px}
+    .note{margin:10px 0;padding:10px 14px;font-size:13px}
+    p{margin:8px 0}
+    section p{font-size:13px;line-height:1.6}
+    .sub p{font-size:12.5px;line-height:1.55}
+  }
 </style>
 </head>
 <body>
@@ -172,7 +228,7 @@
   <p><b>La La Land (2016)</b> merupakan film asal Amerika Serikat yang disutradarai dan ditulis oleh Damien Chazelle. 
     Film ini dibintangi oleh Ryan Gosling sebagai Sebastian Wilder dan Emma Stone sebagai Mia Dolan, serta didukung oleh John Legend, Rosemarie DeWitt, dan J.K. Simmons. 
     Mengusung genre musikal, romantis, dan drama komedi, film ini mengangkat kisah percintaan, perjuangan meraih impian, serta perjalanan hubungan dua orang di tengah kehidupan Los Angeles.</p>
-  <div class="meta sans">Kelompok 1 4SD1 — Politeknik Statistika STIS</div>
+  <div class="meta sans">Kelompok 1 4SD1</div>
   <div class="scroll sans">▼ gulir untuk mulai</div>
 </header>
 
@@ -294,7 +350,7 @@
 
 </main>
 
-<footer class="sans">Teknik Komunikasi · Politeknik Statistika STIS</footer>
+<footer class="sans">Teknik Komunikasi</footer>
 
 <script>
 /* =========================================================
@@ -412,8 +468,25 @@ function unitHTML(c){
   return "";
 }
 
+
+/* kartu klip statis untuk versi cetak: semua klip tiap tahap, berurutan */
+function printHTML(list){
+  return `<div class="pclips print-only sans">${list.map((c,n)=>{
+    const g=c.type==="youtube"?segs(c):[], multi=g.length>1;
+    const links=c.type==="youtube"
+      ? g.map((x,k)=>{const u=`https://www.youtube.com/watch?v=${c.id}&t=${Math.floor(x.start)}s`;
+          return `<a class="lnk" href="${esc(u)}">▶ Tonton potongan${multi?` ${k+1}`:""}: ${esc(u)}</a>`}).join("")
+      : (c.url?`<a class="lnk" href="${esc(c.url)}">▶ Tonton di TikTok: ${esc(c.url)}</a>`:"");
+    const img=c.type==="youtube"?`<img src="https://img.youtube.com/vi/${esc(c.id)}/hqdefault.jpg" alt="" loading="eager">`:"<div></div>";
+    const dur=c.type==="youtube"?` · Durasi ${fmt(segTotal(c))}`:"";
+    return `<figure class="pclip${c.exit?" exit":""}${c.ending?" ending":""}">${img}<figcaption>
+      <div class="pn">Klip ${n+1}</div>${tag(c)}<p class="cap">${esc(c.caption||"")}</p>
+      <div class="meta2">${c.source?`Sumber: ${esc(c.source)}`:""}${dur}</div>${links}</figcaption></figure>`;
+  }).join("")}</div>`;
+}
 document.querySelectorAll("[data-clip]").forEach(slot=>{
   const list=CLIPS[slot.dataset.clip]||[];
+  if(list.length) slot.insertAdjacentHTML("afterend",printHTML(list));   /* hanya tampil saat dicetak */
   list.forEach((c,n)=>{c.key=c.key||`${slot.dataset.clip}-${n+1}`});   /* id klip, mis. kontak-1 */
   if(!list.length){
     slot.innerHTML=`<div class="placeholder sans">Klip belum diisi.<br>Tambahkan klip di bagian <code>CLIPS.${slot.dataset.clip}</code> pada kode.</div>`;

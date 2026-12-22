@@ -1,0 +1,11 @@
+{
+  "name": "devito-lalaland",
+  "private": true,
+  "description": "Web story Tahapan Hubungan DeVito dalam La La Land",
+  "scripts": {
+    "pdf": "node make-pdf.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  }
+}
